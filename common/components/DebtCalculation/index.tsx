@@ -1,4 +1,7 @@
-import { useGetDebtCalculationQuery } from '@common/api/debtCalculationApi/debtCalculation.api'
+import {
+  useGetBuildingTariffsQuery,
+  useGetDebtCalculationQuery,
+} from '@common/api/debtCalculationApi/debtCalculation.api'
 import { useGetInflationIndexesQuery } from '@common/api/inflationIndexApi/inflationIndex.api'
 import { useGetAllPaymentsQuery } from '@common/api/paymentApi/payment.api'
 import { useGetAllRealEstateQuery } from '@common/api/realestateApi/realestate.api'
@@ -13,6 +16,13 @@ import {
   indexesByPeriod,
   withoutTypedFigures,
 } from '@utils/debt-calculation/build-input'
+import {
+  apartmentOf,
+  groupOfApartment,
+  IBuildingTariffs,
+  tariffsByMonth,
+  tariffsOfStreet,
+} from '@utils/debt-calculation/building-tariffs'
 import { calculateDebt } from '@utils/debt-calculation/calculate'
 import {
   defaultDebtPeriod,
@@ -33,10 +43,14 @@ import {
 import { IDebtCalculationSnapshot } from '@utils/debt-calculation/serialize'
 import {
   DEFAULT_ANNUAL_RATE_PERCENT,
+  DEFAULT_INFLATION_METHOD,
   IDebtCalculationResult,
   InflationMethod,
 } from '@utils/debt-calculation/types'
-import { Alert } from 'antd'
+import type { IExcludedPeriod } from '@utils/debt-calculation/exclusions'
+import { resolveExcludedPeriods } from '@utils/debt-calculation/excludedPeriodPresets'
+import { Alert, ConfigProvider } from 'antd'
+import ukUA from 'antd/lib/locale/uk_UA'
 import dayjs, { Dayjs } from 'dayjs'
 import { useRouter } from 'next/compat/router'
 import {
@@ -79,6 +93,12 @@ export interface IDebtCalculationContext {
   setAnnualRatePercent: (value: number) => void
   inflationMethod: InflationMethod
   setInflationMethod: (value: InflationMethod) => void
+  /**
+   * No inflation losses or interest during these. Kept with the company like
+   * its other edits; a calculation that has none is not changed.
+   */
+  excludedPeriods: IExcludedPeriod[]
+  setExcludedPeriods: (value: IExcludedPeriod[]) => void
   /** The selected company's calculation. */
   result?: IDebtCalculationResult
   overrides: IApartmentOverrides
@@ -98,6 +118,12 @@ export interface IDebtCalculationContext {
   clearTypedFigures: (periods: string[], openingDebt: boolean) => void
   /** CPI reference values by period, `{ 'YYYY-MM': 100.8 }`. */
   indexByPeriod: Record<string, number>
+  /** Every building's tariffs of the domain, one entry per address. */
+  buildingTariffs: IBuildingTariffs[]
+  /** The tariffs of the selected company's building, if it has any. */
+  companyTariffs?: IBuildingTariffs
+  /** The column of `companyTariffs` the company pays by, if it can be told. */
+  tariffGroup?: number
   setApartmentOverride: (patch: Partial<IApartmentOverrides>) => void
   setMonthOverride: (period: string, patch: IMonthOverride) => void
   isLoading: boolean
@@ -116,6 +142,9 @@ export const useDebtCalculationContext = (): IDebtCalculationContext =>
  * an editable month × field matrix in a Form.List would cost more than any
  * validation it might buy.
  */
+const NO_PERIODS: IExcludedPeriod[] = []
+const NO_TARIFFS: IBuildingTariffs[] = []
+
 const DebtCalculationBlock: React.FC = () => {
   const { domainIds: allowedDomainIds, isLoading: isAccessLoading } =
     useDebtCalculationAccess()
@@ -131,9 +160,16 @@ const DebtCalculationBlock: React.FC = () => {
   const [annualRatePercent, setAnnualRatePercent] = useState(
     DEFAULT_ANNUAL_RATE_PERCENT
   )
-  const [inflationMethod, setInflationMethod] =
-    useState<InflationMethod>('balance')
+  const [inflationMethod, setInflationMethod] = useState<InflationMethod>(
+    DEFAULT_INFLATION_METHOD
+  )
   const [overrides, setOverrides] = useState<IApartmentOverrides>({})
+  const excludedPeriods = overrides.excludedPeriods ?? NO_PERIODS
+  const setExcludedPeriods = (value: IExcludedPeriod[]) =>
+    setOverrides((prev) => ({
+      ...prev,
+      excludedPeriods: value.length > 0 ? value : undefined,
+    }))
 
   // Deep link, e.g. from the assistant's photo import:
   // /debt-calculation?domainId=…&companyId=…
@@ -145,8 +181,13 @@ const DebtCalculationBlock: React.FC = () => {
     if (typeof queryCompanyId === 'string') setCompanyId(queryCompanyId)
   }, [queryDomainId, queryCompanyId])
 
-  const { data: { data: companies } = { data: [] }, isLoading: isCompanies } =
-    useGetAllRealEstateQuery({ domainId, archived: false }, { skip: !domainId })
+  const {
+    currentData: { data: companies } = { data: [] },
+    isLoading: isCompanies,
+  } = useGetAllRealEstateQuery(
+    { domainId, archived: false },
+    { skip: !domainId }
+  )
 
   const company = useMemo(
     () => (companies ?? []).find(({ _id }) => _id === companyId),
@@ -186,6 +227,9 @@ const DebtCalculationBlock: React.FC = () => {
       { domainId, limit: PREFILL_SERVICES_LIMIT },
       { skip: !domainId }
     )
+
+  const { data: buildingTariffs = NO_TARIFFS, isLoading: isTariffs } =
+    useGetBuildingTariffsQuery(domainId, { skip: !domainId })
 
   const prefillMonths = useMemo(
     () =>
@@ -242,7 +286,17 @@ const DebtCalculationBlock: React.FC = () => {
       : (saved as IDebtCalculationSnapshot | undefined)
 
     const settings = resolveSnapshotSettings(snapshot, companyId)
-    setOverrides(settings.overrides)
+    // A calculation never saved starts with the default exclusions; one that
+    // exists keeps its own. Written into the state so it holds whatever the
+    // saved copy later looks like.
+    const excluded = resolveExcludedPeriods(
+      settings.overrides.excludedPeriods,
+      !!snapshot
+    )
+    setOverrides({
+      ...settings.overrides,
+      excludedPeriods: excluded.length > 0 ? excluded : undefined,
+    })
     setAnnualRatePercent(settings.annualRatePercent)
     setInflationMethod(settings.inflationMethod)
     if (settings.periodFrom) setFrom(toDayjs(settings.periodFrom))
@@ -276,6 +330,28 @@ const DebtCalculationBlock: React.FC = () => {
     [prefillMonths, fromYearMonth]
   )
 
+  // The company's building and its column: by the apartment number in the
+  // company's name, unless one was picked for it on the page.
+  const companyTariffs = useMemo(
+    () => tariffsOfStreet(buildingTariffs, company?.street?._id),
+    [buildingTariffs, company?.street]
+  )
+  const tariffGroup = groupOfApartment(
+    companyTariffs,
+    apartmentOf(company?.companyName, company?.description),
+    overrides.tariffGroup
+  )
+  const tariffMonths = useMemo(
+    () =>
+      tariffsByMonth(
+        companyTariffs,
+        tariffGroup,
+        fromYearMonth,
+        toYearMonthValue
+      ),
+    [companyTariffs, tariffGroup, fromYearMonth, toYearMonthValue]
+  )
+
   const result = useMemo(
     () =>
       companyId
@@ -290,6 +366,7 @@ const DebtCalculationBlock: React.FC = () => {
               prefillOpeningDebt: openingDebtPrefill,
               annualRatePercent,
               inflationMethod,
+              buildingTariffs: tariffMonths,
             })
           )
         : undefined,
@@ -304,6 +381,7 @@ const DebtCalculationBlock: React.FC = () => {
       openingDebtPrefill,
       annualRatePercent,
       inflationMethod,
+      tariffMonths,
     ]
   )
 
@@ -371,6 +449,8 @@ const DebtCalculationBlock: React.FC = () => {
     setAnnualRatePercent,
     inflationMethod,
     setInflationMethod,
+    excludedPeriods,
+    setExcludedPeriods,
     result,
     overrides,
     prefillMonths,
@@ -381,10 +461,18 @@ const DebtCalculationBlock: React.FC = () => {
     },
     clearTypedFigures,
     indexByPeriod,
+    buildingTariffs,
+    companyTariffs,
+    tariffGroup,
     setApartmentOverride,
     setMonthOverride,
     isLoading:
-      isAccessLoading || isCompanies || isIndexes || isPayments || isServices,
+      isAccessLoading ||
+      isCompanies ||
+      isIndexes ||
+      isPayments ||
+      isServices ||
+      isTariffs,
   }
 
   if (!isAccessLoading && allowedDomainIds.length === 0) {
@@ -399,11 +487,14 @@ const DebtCalculationBlock: React.FC = () => {
   }
 
   return (
-    <DebtCalculationContext.Provider value={value}>
-      <TableCard title={<DebtCalculationHeader />}>
-        <DebtCalculationBody />
-      </TableCard>
-    </DebtCalculationContext.Provider>
+    // The month pickers' panels (month names, «Цей місяць») in Ukrainian.
+    <ConfigProvider locale={ukUA}>
+      <DebtCalculationContext.Provider value={value}>
+        <TableCard title={<DebtCalculationHeader />}>
+          <DebtCalculationBody />
+        </TableCard>
+      </DebtCalculationContext.Provider>
+    </ConfigProvider>
   )
 }
 

@@ -56,6 +56,54 @@ describe('buildExpenseDraft', () => {
     })
   })
 
+  it("puts a line's name in the category when the model left it in the note", async () => {
+    // What the model sent for the same list once its schema got terse.
+    const { draft } = await buildExpenseDraft({
+      type: 'debit',
+      items: [
+        {
+          category: 'Прибирання',
+          amount: 2600,
+          description: 'Прибиральниця',
+          expression: '13*200',
+        },
+        { category: 'Корпоратив', amount: 3700, description: 'суші, піца' },
+        { amount: 300, description: 'Цукерки' },
+        { amount: 500, description: 'віск' },
+        { amount: 145, description: 'за посилку косметики' },
+      ],
+      ctx: domainAdmin,
+    })
+
+    expect(
+      draft.items.map(({ category, description }) => [category, description])
+    ).toEqual([
+      ['Прибирання', 'Прибиральниця, 13 × 200'],
+      ['Корпоратив', 'суші, піца'],
+      ['Цукерки', undefined],
+      ['Віск', undefined],
+      // A whole phrase is a note, not a category - the form asks for one.
+      [undefined, 'за посилку косметики'],
+    ])
+  })
+
+  it('does not repeat an expression the note already has', async () => {
+    const { draft } = await buildExpenseDraft({
+      type: 'debit',
+      items: [
+        {
+          category: 'Прибирання',
+          amount: 2600,
+          description: '13*200',
+          expression: '13 x 200',
+        },
+      ],
+      ctx: domainAdmin,
+    })
+
+    expect(draft.items[0].description).toBe('13*200')
+  })
+
   it('warns when a line disagrees with its own expression', async () => {
     const { warnings } = await buildExpenseDraft({
       type: 'debit',
@@ -74,6 +122,58 @@ describe('buildExpenseDraft', () => {
     })
 
     expect(draft.scope).toBeNull()
+  })
+
+  it('finds the company named in words, without a find step', async () => {
+    const { draft } = await buildExpenseDraft({
+      type: 'debit',
+      // company_2: domainAdmin is its own admin, so may file under it.
+      companyName: 'COMPANY_2',
+      items: [{ category: 'Віск', amount: 500 }],
+      ctx: domainAdmin,
+    })
+
+    expect(draft.scope).toEqual({
+      type: 'company',
+      id: realEstates[2]._id,
+      label: 'company_2',
+    })
+  })
+
+  it('finds the provider named in words', async () => {
+    const { draft } = await buildExpenseDraft({
+      type: 'debit',
+      domainName: 'domain 0',
+      items: [{ category: 'Віск', amount: 500 }],
+      ctx: domainAdmin,
+    })
+
+    expect(draft.scope).toMatchObject({ type: 'domain', id: domains[0]._id })
+  })
+
+  it('asks back for a company name that matches nothing of the user', async () => {
+    await expect(
+      buildExpenseDraft({
+        type: 'debit',
+        // Exists, but belongs to someone else's provider.
+        companyName: 'company_1',
+        items: [{ category: 'Віск', amount: 500 }],
+        ctx: domainAdmin,
+      })
+    ).rejects.toThrow('no companies named «company_1»')
+  })
+
+  it('asks which one when a name fits several companies', async () => {
+    await expect(
+      buildExpenseDraft({
+        type: 'debit',
+        companyName: 'company',
+        items: [{ category: 'Віск', amount: 500 }],
+        ctx: domainAdmin,
+      })
+    ).rejects.toThrow(
+      /several companies match «company» \(company_0, company_2/
+    )
   })
 
   it('refuses a domain the user does not administer', async () => {
@@ -98,12 +198,30 @@ describe('buildExpenseDraft', () => {
     ).rejects.toThrow('company not accessible')
   })
 
-  it('files a company of their domain under that company', async () => {
+  // A company ledger belongs to the company's own admins - running its
+  // domain is not enough, same as the profits API on save.
+  it('refuses a company of their domain they do not administer', async () => {
+    await expect(
+      buildExpenseDraft({
+        type: 'debit',
+        companyId: realEstates[0]._id,
+        items: [{ amount: 100 }],
+        ctx: domainAdmin,
+      })
+    ).rejects.toThrow('company not accessible')
+  })
+
+  it('files a company under it for the company own admin', async () => {
     const { draft } = await buildExpenseDraft({
       type: 'debit',
       companyId: realEstates[0]._id,
       items: [{ amount: 100 }],
-      ctx: domainAdmin,
+      ctx: {
+        isUser: true,
+        isDomainAdmin: false,
+        isGlobalAdmin: false,
+        user: { email: users.user.email },
+      },
     })
 
     expect(draft.scope).toEqual({

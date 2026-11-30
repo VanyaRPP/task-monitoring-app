@@ -31,6 +31,34 @@ jest.mock('@modules/models/Payment', () => ({
   },
 }))
 
+// The invoice-number counter, kept in memory: $max raises it, $inc hands out
+// the next values - the same contract the Mongo counter has.
+let mockCounterSeq: number | null = null
+jest.mock('@modules/models/Counter', () => ({
+  __esModule: true,
+  default: {
+    findById: jest.fn(() => ({
+      lean: () =>
+        Promise.resolve(
+          mockCounterSeq === null ? null : { seq: mockCounterSeq }
+        ),
+    })),
+    updateOne: jest.fn((_filter: unknown, update: any) => {
+      mockCounterSeq = Math.max(mockCounterSeq ?? 0, update.$max?.seq ?? 0)
+      return Promise.resolve()
+    }),
+    findOneAndUpdate: jest.fn((_filter: unknown, update: any) => {
+      mockCounterSeq = (mockCounterSeq ?? 0) + update.$inc.seq
+      const seq = mockCounterSeq
+      return { lean: () => Promise.resolve({ seq }) }
+    }),
+  },
+}))
+
+beforeEach(() => {
+  mockCounterSeq = null
+})
+
 jest.mock('@utils/email/sendInvoiceEmail', () => ({
   sendInvoiceEmail: jest.fn(),
 }))
@@ -45,7 +73,7 @@ jest.mock('@modules/models/Domain', () => ({
 
 jest.mock('@modules/models/RealEstate', () => ({
   __esModule: true,
-  default: {},
+  default: { findById: jest.fn() },
 }))
 
 import Service from '@modules/models/Service'
@@ -320,159 +348,68 @@ describe('createPayment', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     sendInvoiceEmailMock.mockResolvedValue(true)
-    domainFindByIdMock.mockReturnValue({
-      select: jest.fn().mockResolvedValue(null),
-    })
   })
 
-  it('sends invoice email after creating a debit payment', async () => {
-    const paymentObject = {
-      _id: 'payment-id',
-      id: 'payment-id',
-      domain: 'domain-id',
-      type: 'debit',
-      generalSum: 1250,
-      invoiceCreationDate: new Date('2026-03-16T00:00:00.000Z'),
-      invoiceNumber: 77,
-      description: '',
-      reciever: {
-        companyName: 'Domain Admin',
-        adminEmails: ['admin@example.com'],
-        description: 'Receiver',
-      },
-      provider: {
-        description: 'Provider',
-      },
-      toObject: jest.fn(),
-    }
-
-    paymentObject.toObject.mockReturnValue({
-      ...paymentObject,
-      toObject: undefined,
-    })
-
-    paymentCreateMock.mockResolvedValue(paymentObject)
-
-    const result = await createPayment({ invoiceNumber: 77 }, true)
-
-    expect(result).toBe(paymentObject)
-    expect(sendInvoiceEmailMock).toHaveBeenCalledWith(
-      expect.objectContaining({
+  it.each(['debit', 'credit'])(
+    'creates a %s payment without emailing it - sending is the Send button',
+    async (type) => {
+      const paymentObject = {
+        _id: 'payment-id',
+        id: 'payment-id',
+        domain: 'domain-id',
+        type,
+        generalSum: 1250,
         invoiceNumber: 77,
-        reciever: expect.objectContaining({
+        reciever: {
+          companyName: 'Domain Admin',
           adminEmails: ['admin@example.com'],
-        }),
-      })
-    )
+          description: 'Receiver',
+        },
+      }
+      paymentCreateMock.mockResolvedValue(paymentObject)
+
+      const result = await createPayment({ type }, true)
+
+      expect(result).toBe(paymentObject)
+      expect(sendInvoiceEmailMock).not.toHaveBeenCalled()
+    }
+  )
+})
+
+describe('createPayment numbering', () => {
+  const aggregateMock = Payment.aggregate as jest.Mock
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    paymentCreateMock.mockImplementation((data: any) => Promise.resolve(data))
   })
 
-  it('does not send invoice email for credit payments', async () => {
-    const paymentObject = {
-      _id: 'payment-id',
-      id: 'payment-id',
-      domain: 'domain-id',
-      type: 'credit',
-      generalSum: 300,
-      invoiceCreationDate: new Date('2026-03-16T00:00:00.000Z'),
-      invoiceNumber: 78,
-      description: 'Credit payment',
-      reciever: {
-        companyName: 'Domain Admin',
-        adminEmails: ['admin@example.com'],
-        description: 'Receiver',
-      },
-      provider: {
-        description: 'Provider',
-      },
-      toObject: jest.fn(() => ({})),
-    }
-
-    paymentCreateMock.mockResolvedValue(paymentObject)
-
-    await createPayment({ invoiceNumber: 78 }, true)
-
-    expect(sendInvoiceEmailMock).not.toHaveBeenCalled()
+  // clearAllMocks keeps implementations; put the shared default back.
+  afterEach(() => {
+    aggregateMock.mockResolvedValue([])
   })
 
-  it('keeps payment creation successful when email sending fails', async () => {
-    const paymentObject = {
-      _id: 'payment-id',
-      id: 'payment-id',
-      domain: 'domain-id',
-      type: 'debit',
-      generalSum: 1250,
-      invoiceCreationDate: new Date('2026-03-16T00:00:00.000Z'),
-      invoiceNumber: 79,
-      description: '',
-      reciever: {
-        companyName: 'Domain Admin',
-        adminEmails: ['admin@example.com'],
-        description: 'Receiver',
-      },
-      provider: {
-        description: 'Provider',
-      },
-      toObject: jest.fn(),
-    }
+  it('ignores the number the client sent and gives the next free one', async () => {
+    aggregateMock.mockResolvedValue([{ maxNumber: 40 }])
 
-    paymentObject.toObject.mockReturnValue({
-      ...paymentObject,
-      toObject: undefined,
-    })
+    await createPayment({ type: 'credit', invoiceNumber: 5 }, true)
+    await createPayment({ type: 'credit', invoiceNumber: 5 }, true)
 
-    paymentCreateMock.mockResolvedValue(paymentObject)
-    sendInvoiceEmailMock.mockRejectedValue(new Error('smtp unavailable'))
-    const consoleErrorSpy = jest
-      .spyOn(console, 'error')
-      .mockImplementation(() => undefined)
-
-    await expect(createPayment({ invoiceNumber: 79 }, true)).resolves.toBe(
-      paymentObject
-    )
-    expect(sendInvoiceEmailMock).toHaveBeenCalled()
-
-    consoleErrorSpy.mockRestore()
+    expect(
+      paymentCreateMock.mock.calls.map(([data]) => data.invoiceNumber)
+    ).toEqual([41, 42])
   })
 
-  it('falls back to domain admin emails when payment snapshot has no recipients', async () => {
-    const paymentObject = {
-      _id: 'payment-id',
-      id: 'payment-id',
-      domain: 'domain-id',
-      type: 'debit',
-      generalSum: 1250,
-      invoiceCreationDate: new Date('2026-03-16T00:00:00.000Z'),
-      invoiceNumber: 80,
-      description: '',
-      provider: {
-        description: 'Provider',
-      },
-      toObject: jest.fn(),
-    }
+  it('starts above a number set by hand on an existing invoice', async () => {
+    aggregateMock.mockResolvedValueOnce([{ maxNumber: 40 }])
+    await createPayment({ type: 'credit' }, true)
+    // Someone edited an invoice to 900 in the meantime.
+    aggregateMock.mockResolvedValueOnce([{ maxNumber: 900 }])
+    await createPayment({ type: 'credit' }, true)
 
-    paymentObject.toObject.mockReturnValue({
-      ...paymentObject,
-      toObject: undefined,
-    })
-
-    paymentCreateMock.mockResolvedValue(paymentObject)
-    domainFindByIdMock.mockReturnValue({
-      select: jest.fn().mockResolvedValue({
-        name: 'Fallback Domain',
-        adminEmails: ['domain-admin@example.com'],
-      }),
-    })
-
-    await createPayment({ invoiceNumber: 80 }, true)
-
-    expect(sendInvoiceEmailMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        reciever: expect.objectContaining({
-          companyName: 'Fallback Domain',
-          adminEmails: ['domain-admin@example.com'],
-        }),
-      })
-    )
+    expect(
+      paymentCreateMock.mock.calls.map(([data]) => data.invoiceNumber)
+    ).toEqual([41, 901])
   })
 })
 
@@ -527,6 +464,7 @@ describe('duplicatePayments', () => {
       invoiceNumber: 7,
       invoiceCreationDate: new Date('2020-01-01T00:00:00.000Z'),
       transaction: { paid: true },
+      status: 'sent',
       type,
       domain,
       generalSum: 500,
@@ -553,7 +491,7 @@ describe('duplicatePayments', () => {
     )
   })
 
-  it('clones each source, assigns sequential invoice numbers from one base, and never emails', async () => {
+  it('clones each source, gives each copy its own next number, and never emails', async () => {
     aggregateMock.mockResolvedValueOnce([{ maxNumber: 100 }])
     paymentFindMock.mockResolvedValue([
       makeSource('src-1', 'domain-1'),
@@ -576,14 +514,13 @@ describe('duplicatePayments', () => {
     expect(firstBody).not.toHaveProperty('_id')
     expect(firstBody).not.toHaveProperty('__v')
     expect(firstBody).not.toHaveProperty('transaction')
+    expect(firstBody).not.toHaveProperty('status')
     expect(firstBody.invoiceCreationDate).toBeInstanceOf(Date)
 
     // copied fields survive
     expect(firstBody.generalSum).toBe(500)
     expect(firstBody.description).toBe('original')
 
-    // base invoice number resolved once, not once per payment
-    expect(aggregateMock).toHaveBeenCalledTimes(1)
     expect(sendInvoiceEmailMock).not.toHaveBeenCalled()
   })
 
@@ -613,9 +550,10 @@ describe('duplicatePayments', () => {
     const result = await duplicatePayments(['src-1', 'src-2'], globalPerms)
 
     expect(result.skippedIds).toContain('src-1')
-    expect(result.createdIds).toEqual(['new-201'])
-    // the failed number is reused (not burned): the second duplicate also gets 201
-    expect(paymentCreateMock.mock.calls[1][0].invoiceNumber).toBe(201)
+    // Numbers are handed out atomically before the write, so a failed copy
+    // leaves a gap (201) rather than risking two invoices sharing a number.
+    expect(result.createdIds).toEqual(['new-202'])
+    expect(paymentCreateMock.mock.calls[1][0].invoiceNumber).toBe(202)
 
     consoleErrorSpy.mockRestore()
   })

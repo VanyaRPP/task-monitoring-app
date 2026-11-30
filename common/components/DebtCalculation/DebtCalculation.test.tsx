@@ -49,7 +49,10 @@ jest.mock('@common/api/serviceApi/service.api', () => ({
 jest.mock('@common/api/debtCalculationApi/debtCalculation.api', () => ({
   useGetDebtCalculationQuery: jest.fn(),
   useSaveDebtCalculationMutation: jest.fn(),
+  useGetBuildingTariffsQuery: jest.fn(() => ({ data: [], isLoading: false })),
 }))
+// Not under test here.
+jest.mock('./BuildingTariffs', () => () => null)
 
 const COMPANY: IExtendedRealestate = {
   _id: 'apt-1',
@@ -115,7 +118,7 @@ beforeEach(() => {
     isLoading: false,
   })
   ;(useGetAllRealEstateQuery as jest.Mock).mockReturnValue({
-    data: { data: [] },
+    currentData: { data: [] },
     isLoading: false,
   })
   ;(useGetInflationIndexesQuery as jest.Mock).mockReturnValue({
@@ -194,7 +197,7 @@ describe('Body — обрана квартира', () => {
     expect(screen.getByText('о/р 123456')).toBeInTheDocument()
   })
 
-  it('підказує площу й тариф компанії плейсхолдерами', () => {
+  it('підказує площу компанії плейсхолдером, тариф поки приховано', () => {
     renderWithContext(<DebtCalculationBody />, { overrides: {} })
 
     // The company parameter fields, not the same-named monthly table columns.
@@ -202,10 +205,8 @@ describe('Body — обрана квартира', () => {
       'placeholder',
       '67.08'
     )
-    expect(screen.getByLabelText('Тариф, грн/м²')).toHaveAttribute(
-      'placeholder',
-      '5.25'
-    )
+    expect(screen.queryByLabelText('Тариф, грн/м²')).not.toBeInTheDocument()
+    expect(screen.queryByText('Тариф, грн/м²')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Борг на початок періоду')).toBeInTheDocument()
   })
 })
@@ -226,10 +227,10 @@ describe('ActSummary — підсумок у стилі Акта', () => {
     expect(screen.getByText(result.total.toFixed(2))).toBeInTheDocument()
   })
 
-  it('розбиває на внесок, річні та інфляційні', () => {
+  it('розбиває на квартплата, річні та інфляційні', () => {
     renderWithContext(<DebtActSummary result={result} />)
 
-    expect(screen.getByText('внесок')).toBeInTheDocument()
+    expect(screen.getByText('квартплата')).toBeInTheDocument()
     expect(screen.getByText('3% річних')).toBeInTheDocument()
     expect(screen.getByText('Інфляційні витрати')).toBeInTheDocument()
     expect(screen.getByText(result.body.toFixed(2))).toBeInTheDocument()
@@ -264,7 +265,9 @@ describe('ActSummary — підсумок у стилі Акта', () => {
   it('має місце для підпису голови правління', () => {
     renderWithContext(<DebtActSummary result={result} />)
 
-    expect(screen.getByText('Голова правління')).toBeInTheDocument()
+    expect(
+      screen.getByText('Директор ПП «Нова Крошня - ВЖРЕП 4»')
+    ).toBeInTheDocument()
   })
 })
 

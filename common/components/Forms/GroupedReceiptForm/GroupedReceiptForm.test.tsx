@@ -46,6 +46,10 @@ jest.mock('@common/api/invoiceTemplateApi/invoiceTemplate.api', () => ({
   useUpdateInvoiceTemplateMutation: () => [jest.fn()],
 }))
 
+jest.mock('@common/api/domainApi/domain.api', () => ({
+  useGetDomainsQuery: () => ({ data: [] }),
+}))
+
 jest.mock('next/dynamic', () => (importFn: () => Promise<any>) => {
   let Component: any = null
   importFn().then((mod: any) => {
@@ -156,9 +160,9 @@ describe('OLIMP template', () => {
   // once OLIMP template starts rendering provider info explicitly.
   test.todo('OLIMP template: displays provider data when implemented')
 
-  test('відображає email Отримувача', () => {
+  test('не відображає email Отримувача (лише опис компанії)', () => {
     renderOlimp()
-    expect(screen.getByText('test@gmail.com')).toBeInTheDocument()
+    expect(screen.queryByText('test@gmail.com')).not.toBeInTheDocument()
   })
 
   test('повертає null якщо paymentData відсутній', () => {
@@ -178,6 +182,13 @@ describe('OLIMP template', () => {
   test('порожній invoice не ламає рендер', () => {
     renderOlimp({ invoice: [] })
     expect(screen.getByText(/РАХУНОК №/i)).toBeInTheDocument()
+  })
+
+  test('компанія без опису: рахунок рендериться з даними отримувача', () => {
+    renderOlimp({ reciever: { ...mockPayment.reciever, description: '' } })
+    expect(screen.getByText(/РАХУНОК №/i)).toBeInTheDocument()
+    expect(screen.getByText('test@gmail.com')).toBeInTheDocument()
+    expect(screen.queryByText(/Kyiv\s*Ukraine/)).not.toBeInTheDocument()
   })
 })
 
@@ -223,6 +234,14 @@ describe('Classic template', () => {
   test('generalSum = 0 відображає 0.00', () => {
     renderClassic({ generalSum: 0 })
     expect(screen.getByText(/0\.00/)).toBeInTheDocument()
+  })
+
+  test('компанія без опису: рахунок рендериться без помилок', () => {
+    renderClassic({
+      reciever: { ...mockPayment.reciever, description: undefined },
+    })
+    expect(screen.getByText(/Постачальник/i)).toBeInTheDocument()
+    expect(screen.getByText(/Одержувач/i)).toBeInTheDocument()
   })
 })
 

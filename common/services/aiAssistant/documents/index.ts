@@ -7,6 +7,7 @@ import {
   type IPhoto,
 } from './extract'
 import { findCompanyCandidates } from './matchCompany'
+import { readPdfStatement, type IPdfStatement } from './pdf'
 import type { IDocumentSurvey } from './types'
 
 const DATA_URL = /^data:([^;,]+);base64,(.+)$/
@@ -17,6 +18,31 @@ export function parsePhotoDataUrl(url: unknown): IPhoto | null {
   if (!match || !match[1].startsWith('image/')) return null
 
   return { mediaType: match[1], data: match[2] }
+}
+
+// Lives with the PDF reader, which needs no model: routes that only read a
+// PDF import it from there.
+export { parsePdfDataUrl } from './pdf'
+
+/**
+ * Reads a statement PDF - its own text, no model - and, when it is a debt
+ * statement, finds the companies its header points to. Nothing is written.
+ */
+export async function readPdfDocument(
+  pdf: Uint8Array,
+  ctx: UserContext
+): Promise<
+  IPdfStatement & Pick<IDocumentSurvey, 'candidates' | 'suggestedCompanyId'>
+> {
+  const statement = await readPdfStatement(pdf)
+
+  if (statement.documentType !== 'debtMonthlyStatement') {
+    return { ...statement, candidates: [], suggestedCompanyId: null }
+  }
+
+  const match = await findCompanyCandidates(statement.header, ctx)
+
+  return { ...statement, ...match }
 }
 
 /**
@@ -72,7 +98,9 @@ export function withoutPhotos(messages: UIMessage[]): UIMessage[] {
     parts: (message.parts ?? []).map((part) =>
       part.type === 'file' && part.mediaType?.startsWith('image/')
         ? { type: 'text' as const, text: '[Фото документа]' }
-        : part
+        : part.type === 'file' && part.mediaType === 'application/pdf'
+          ? { type: 'text' as const, text: '[PDF документа]' }
+          : part
     ),
   }))
 }

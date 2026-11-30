@@ -1,4 +1,5 @@
 import { expect } from '@jest/globals'
+import Payment from '@modules/models/Payment'
 import handler from '.'
 import { parseReceived } from '@utils/helpers'
 import { mockLoginAs } from '@utils/mockLoginAs'
@@ -555,7 +556,7 @@ describe('Payments API - POST', () => {
     expect(response.status).toHaveBeenLastCalledWith(200)
   })
 
-  it('POST debit payment sends invoice email to domain admins', async () => {
+  it('POST debit payment does not send an invoice email', async () => {
     await mockLoginAs(users.globalAdmin)
     const { _id, ...data } = payments[0]
 
@@ -582,15 +583,41 @@ describe('Payments API - POST', () => {
     await handler(mockReq, mockRes)
 
     expect(mockRes.status).toHaveBeenLastCalledWith(200)
-    expect(sendInvoiceEmailMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        invoiceNumber: data.invoiceNumber,
-        type: 'debit',
-        reciever: expect.objectContaining({
-          adminEmails: [users.domainAdmin.email],
-        }),
-      })
-    )
+    // Sending is the Send button's job (POST .../[id]/send-email).
+    expect(sendInvoiceEmailMock).not.toHaveBeenCalled()
+  })
+
+  describe('invoice numbers', () => {
+    const post = async (body: Record<string, unknown>) => {
+      await mockLoginAs(users.globalAdmin)
+      const res: any = { status: jest.fn(() => res), json: jest.fn() }
+      await handler({ method: 'POST', body } as any, res)
+      return res.json.mock.lastCall[0].data
+    }
+
+    const credit = () => {
+      const { _id, ...data } = payments[0]
+      return { ...data, type: 'credit', invoiceNumber: 1 }
+    }
+
+    it('gives the next free number, not the one the client sent', async () => {
+      const maxUsed = Math.max(...payments.map((p) => p.invoiceNumber))
+
+      const saved = await post(credit())
+
+      expect(saved.invoiceNumber).toBe(maxUsed + 1)
+    })
+
+    it('never gives two invoices saved at once the same number', async () => {
+      const bodies = Array.from({ length: 8 }, credit)
+      const saved = await Promise.all(bodies.map(post))
+
+      const numbers = saved.map(({ invoiceNumber }) => invoiceNumber)
+      expect(new Set(numbers).size).toBe(numbers.length)
+      expect(
+        await Payment.countDocuments({ invoiceNumber: { $in: numbers } })
+      ).toBe(numbers.length)
+    })
   })
 
   it('writes a CREATE audit log on payment creation', async () => {

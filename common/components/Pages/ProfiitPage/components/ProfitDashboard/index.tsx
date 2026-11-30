@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react'
 import {
+  Button,
   Card,
   Col,
   Row,
@@ -13,6 +14,7 @@ import {
   theme,
 } from 'antd'
 import { Column, Pie } from '@ant-design/plots'
+import { CaretDownOutlined, CaretUpOutlined } from '@ant-design/icons'
 import { useTranslation } from 'next-i18next'
 import dayjs, { Dayjs } from 'dayjs'
 import type { ProfitMonthRow } from '@common/api/profitsApi/profits.type'
@@ -22,10 +24,14 @@ import {
   getCurrencySymbol,
   getCurrencyShortLabel,
   normalizeCurrency,
+  plusFloat,
+  toRoundFixed,
 } from '@utils/helpers'
 import { money } from '../ProfitTable/tableConfig'
 import { splitProfitByCategory } from '@utils/profit-items'
 import 'dayjs/locale/uk'
+import cn from 'classnames'
+import s from './style.module.scss'
 
 dayjs.locale('uk')
 
@@ -58,6 +64,34 @@ const compactMoney = (value: number, currency: string) => {
   if (abs >= 1_000) return `${symbol} ${Math.round(value / 1_000)} тис`
   return `${symbol} ${value}`
 }
+
+// Below this share a slice is too thin to hold its percentage label.
+const PIE_LABEL_MIN_PERCENT = 5
+
+// G2 v5 "classic" categorical palette - the colours the pie already used.
+const PIE_PALETTE = [
+  '#1783FF',
+  '#00C9C9',
+  '#F0884D',
+  '#D580FF',
+  '#7863FF',
+  '#60C42D',
+  '#BD8F24',
+  '#FF80CA',
+  '#2491B3',
+  '#17C76F',
+]
+
+// One column under the ring: past this many rows the legend is paged, so the
+// pie card stays beside the trend chart however many categories there are.
+const PIE_LEGEND_PAGE_SIZE = 8
+
+// Past the palette, repeating it would give two legend rows the same colour;
+// golden-angle hues stay apart however many categories a month has.
+const pieColorAt = (i: number) =>
+  i < PIE_PALETTE.length
+    ? PIE_PALETTE[i]
+    : `hsl(${Math.round((i * 137.508) % 360)}, 62%, 58%)`
 
 const periodKeyOf = (d: Dayjs, periodType: string) => {
   if (periodType === 'Month') return d.format('YYYY-MM')
@@ -372,11 +406,70 @@ const ProfitDashboard: React.FC<ProfitDashboardProps> = ({
       })
     })
 
-    return Object.entries(categoriesMap).map(([type, value]) => ({
-      type,
-      value,
-    }))
+    // A zero or negative slice has no angle and only produces a stray label.
+    // Biggest first, so the legend reads in the same order as the ring.
+    return Object.entries(categoriesMap)
+      .map(([type, value]) => ({ type, value: Number(toRoundFixed(value)) }))
+      .filter((item) => item.value > 0)
+      .sort((a, b) => b.value - a.value)
   }, [filteredData, t, currency])
+
+  // Categories switched off in the legend. Only the ring is affected: the
+  // legend keeps every row so a hidden category can be switched back on.
+  const [hiddenCategories, setHiddenCategories] = useState<string[]>([])
+
+  const toggleCategory = (category: string) =>
+    setHiddenCategories((prev) =>
+      prev.includes(category)
+        ? prev.filter((c) => c !== category)
+        : [...prev, category]
+    )
+
+  const visiblePieData = useMemo(
+    () => pieData.filter((item) => !hiddenCategories.includes(item.type)),
+    [pieData, hiddenCategories]
+  )
+
+  // A long legend is paged rather than grown, so the card keeps the ring's
+  // height however many categories a period has.
+  const [legendPage, setLegendPage] = useState(0)
+  const legendPageCount = Math.max(
+    1,
+    Math.ceil(pieData.length / PIE_LEGEND_PAGE_SIZE)
+  )
+
+  // A new period or currency brings a different set of rows. Keyed on the
+  // names, not the array: pieData is rebuilt whenever `t` changes identity.
+  const legendKey = pieData.map((item) => item.type).join('\u0000')
+  useEffect(() => {
+    setLegendPage(0)
+  }, [legendKey])
+
+  const legendOffset = legendPage * PIE_LEGEND_PAGE_SIZE
+  const legendPageItems = pieData.slice(
+    legendOffset,
+    legendOffset + PIE_LEGEND_PAGE_SIZE
+  )
+
+  // Shares are of what is on the ring, so they still add up to 100%.
+  const pieTotal = useMemo(
+    () => visiblePieData.reduce((sum, item) => plusFloat(sum, item.value), 0),
+    [visiblePieData]
+  )
+
+  const piePercent = (value: number) =>
+    pieTotal ? (value / pieTotal) * 100 : 0
+
+  // Explicit category -> colour pairs. Left to G2, the ordinal scale indexes
+  // colours by data order, and after a data update the legend and the ring
+  // ended up indexing differently - slices swapped colours with each other.
+  const pieColorScale = useMemo(
+    () => ({
+      domain: pieData.map((item) => item.type),
+      range: pieData.map((_, i) => pieColorAt(i)),
+    }),
+    [pieData]
+  )
 
   const columnConfig = {
     data: columnData,
@@ -423,29 +516,43 @@ const ProfitDashboard: React.FC<ProfitDashboardProps> = ({
   }
 
   const pieConfig = {
-    data: pieData,
+    data: visiblePieData,
+    autoFit: true,
     angleField: 'value',
     colorField: 'type',
     radius: 1,
     innerRadius: 0.6,
     theme: isDarkMode ? 'dark' : 'light',
+    // Built from all categories, hidden ones included, so switching one off
+    // does not shift the colours of the rest.
+    scale: { color: pieColorScale },
+    // Category names live in the legend: outside name labels collided on
+    // small neighbouring slices and got clipped by the card. The ring only
+    // carries a percentage, and only where the slice is wide enough for it.
     label: {
-      text: 'type',
-      position: 'outside',
-      style: { fill: token.colorText, textAlign: 'center' },
+      text: (d: { value: number }) => {
+        const percent = piePercent(d.value)
+        return percent >= PIE_LABEL_MIN_PERCENT ? `${percent.toFixed(0)}%` : ''
+      },
+      position: 'inside',
+      style: { fill: '#fff', fontWeight: 600, fontSize: 12 },
+      transform: [{ type: 'overlapHide' }],
     },
     tooltip: {
       items: [
-        {
-          channel: 'y',
-          valueFormatter: (value: number) =>
-            `${getCurrencySymbol(currency)} ${money(value)}`,
-        },
+        // A `channel: 'y'` item is named after the field ("value"), so the
+        // category name has to be passed in explicitly.
+        (d: { type: string; value: number }) => ({
+          name: d.type,
+          value: `${getCurrencySymbol(currency)} ${money(d.value)} (${piePercent(
+            d.value
+          ).toFixed(1)}%)`,
+        }),
       ],
     },
-    legend: {
-      color: { position: 'left', itemLabelFill: token.colorText },
-    },
+    // Rendered as our own list below: G2's legend paginated a busy month and
+    // clipped the first column's names against the card edge.
+    legend: false,
   }
 
   const currencySuffix =
@@ -644,13 +751,15 @@ const ProfitDashboard: React.FC<ProfitDashboardProps> = ({
       </Row>
 
       <Row gutter={[16, 16]}>
-        <Col span={14}>
+        <Col xs={24} xl={14}>
           <Card
             title={`${t('profitPage:dashboard.trendTitle')}${currencySuffix}`}
             size="small"
-            style={{ height: '100%' }}
+            className={s.chartCard}
           >
-            <div style={{ height: 280 }}>
+            {/* Grows with the pie card beside it, so a long legend there does
+                not leave a gap under the bars. */}
+            <div className={s.trendChart}>
               {columnData.length > 0 ? (
                 <Column {...columnConfig} />
               ) : (
@@ -661,21 +770,100 @@ const ProfitDashboard: React.FC<ProfitDashboardProps> = ({
             </div>
           </Card>
         </Col>
-        <Col span={10}>
+        <Col xs={24} xl={10}>
           <Card
             title={`${t('profitPage:dashboard.structureTitle')}${currencySuffix}`}
             size="small"
-            style={{ height: '100%' }}
+            className={s.chartCard}
           >
-            <div style={{ height: 280, display: 'flex', alignItems: 'center' }}>
-              {pieData.length > 0 ? (
-                <Pie {...pieConfig} />
-              ) : (
-                <Text type="secondary">
-                  {t('profitPage:dashboard.notEnoughData')}
-                </Text>
-              )}
-            </div>
+            {pieData.length > 0 ? (
+              <div className={s.pieLayout}>
+                <div className={s.pieChart}>
+                  {visiblePieData.length > 0 ? (
+                    <Pie {...pieConfig} />
+                  ) : (
+                    <Text type="secondary" className={s.pieEmpty}>
+                      {t('profitPage:dashboard.allCategoriesHidden')}
+                    </Text>
+                  )}
+                </div>
+                <div className={s.pieLegendWrap}>
+                  <ul
+                    className={cn(s.pieLegend, {
+                      [s.pieLegendPaged]: legendPageCount > 1,
+                    })}
+                  >
+                    {legendPageItems.map((item, pageIndex) => {
+                      const i = legendOffset + pageIndex
+                      const isHidden = hiddenCategories.includes(item.type)
+                      return (
+                        <Tooltip
+                          key={item.type}
+                          // Long names are cut with an ellipsis; this is where
+                          // the full one (and the amount) can still be read.
+                          title={`${item.type}: ${getCurrencySymbol(currency)} ${money(item.value)}`}
+                          placement="left"
+                        >
+                          <li>
+                            <button
+                              type="button"
+                              className={cn(s.pieLegendItem, {
+                                [s.pieLegendItemHidden]: isHidden,
+                              })}
+                              aria-pressed={!isHidden}
+                              onClick={() => toggleCategory(item.type)}
+                            >
+                              <span
+                                className={s.pieLegendSwatch}
+                                style={{ background: pieColorAt(i) }}
+                              />
+                              <span className={s.pieLegendName}>
+                                {item.type}
+                              </span>
+                              <Text
+                                type="secondary"
+                                className={s.pieLegendPercent}
+                              >
+                                {isHidden
+                                  ? '—'
+                                  : `${piePercent(item.value).toFixed(1)}%`}
+                              </Text>
+                            </button>
+                          </li>
+                        </Tooltip>
+                      )
+                    })}
+                  </ul>
+                  {legendPageCount > 1 && (
+                    <div className={s.pieLegendPager}>
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<CaretUpOutlined />}
+                        aria-label={t('profitPage:dashboard.legendPrevPage')}
+                        disabled={legendPage === 0}
+                        onClick={() => setLegendPage((p) => p - 1)}
+                      />
+                      <Text type="secondary" className={s.pieLegendPageInfo}>
+                        {legendPage + 1}/{legendPageCount}
+                      </Text>
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<CaretDownOutlined />}
+                        aria-label={t('profitPage:dashboard.legendNextPage')}
+                        disabled={legendPage >= legendPageCount - 1}
+                        onClick={() => setLegendPage((p) => p + 1)}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <Text type="secondary">
+                {t('profitPage:dashboard.notEnoughData')}
+              </Text>
+            )}
           </Card>
         </Col>
       </Row>

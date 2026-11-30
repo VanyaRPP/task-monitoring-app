@@ -18,6 +18,8 @@ export interface PaymentPricesTableProps {
   invoices?: any[]
   invoiceLang?: 'en' | 'uk'
   showQuantityInPreview?: boolean
+  /** Domain setting: drops quantity and price even in the detailed layout. */
+  hideQuantityAndPrice?: boolean
 }
 
 interface IPriceTableRow {
@@ -130,6 +132,7 @@ const assignInvoicesToGroupsFirstWin = (
 }
 
 function resolveInvoiceLabel(inv: any, t: TFunction<'groupedReceipt'>): string {
+  if (inv?.alias) return inv.alias
   if (inv?.type === 'custom') {
     const displayName =
       inv?.name && inv.name !== 'custom'
@@ -249,6 +252,7 @@ const GroupedPricesTable: React.FC<PaymentPricesTableProps> = ({
   domainId,
   invoiceLang,
   showQuantityInPreview: showQuantityInPreviewProp,
+  hideQuantityAndPrice,
 }) => {
   const {
     form,
@@ -266,7 +270,7 @@ const GroupedPricesTable: React.FC<PaymentPricesTableProps> = ({
       : (domainId as { _id?: string } | undefined)?._id
 
   const { data: customDomainServices } = useGetCustomServicesByDomainQuery(
-    { domainId: resolvedDomainId as any },
+    { domainId: resolvedDomainId as any, includeDisabled: true },
     { skip: !resolvedDomainId || !usePreviewQuantityToggle }
   )
 
@@ -278,11 +282,13 @@ const GroupedPricesTable: React.FC<PaymentPricesTableProps> = ({
     [i18n, invoiceLng]
   )
 
-  const includeQuantityAndPrice = shouldShowInvoiceQuantityAndPriceColumns(
-    preview,
-    usePreviewQuantityToggle,
-    showQuantityInPreview
-  )
+  const includeQuantityAndPrice =
+    !hideQuantityAndPrice &&
+    shouldShowInvoiceQuantityAndPriceColumns(
+      preview,
+      usePreviewQuantityToggle,
+      showQuantityInPreview
+    )
 
   const useGroupedByDomainLayout = shouldUseGroupedByDomainPreviewLayout(
     preview,
@@ -313,6 +319,8 @@ const GroupedPricesTable: React.FC<PaymentPricesTableProps> = ({
 
     const groups = customDomainServices?.data ?? []
     const nonDiscount = filtered.filter((inv) => inv?.type !== 'discount')
+    // Grouping wins over the alias: an aliased line still rolls into its group;
+    // the alias only names lines that render standalone.
     const { groupRows, unmatchedInvoices } = assignInvoicesToGroupsFirstWin(
       nonDiscount,
       groups

@@ -5,6 +5,7 @@ import { getCurrentUser } from '@utils/getCurrentUser'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { applyTemplateScope } from '@common/services/paymentService/templateScope.service'
 import { logPaymentMutation } from '@common/modules/services/paymentAudit'
+import { canWritePayment } from '@common/services/paymentService/paymentAccess'
 
 const PROTECTED_PATCH_FIELDS = ['_id', 'domain', 'company', '_templateScope']
 
@@ -100,19 +101,12 @@ export default async function handler(
           }
         }
 
-        const deleted = await Payment.findByIdAndRemove(req.query.id)
+        const deleted = await Payment.findByIdAndDelete(req.query.id)
         if (!deleted) {
           return res
             .status(500)
             .json({ success: false, message: 'failed to delete' })
         }
-
-        await logPaymentMutation({
-          actionType: 'DELETE',
-          source: 'single',
-          actor: user,
-          before: payment,
-        })
 
         await logPaymentMutation({
           actionType: 'DELETE',
@@ -159,7 +153,8 @@ export default async function handler(
           req.body.invoice === undefined
 
         if (isTemplateUpdate) {
-          if (!isGlobalAdmin && !isDomainAdmin) {
+          // Same ownership rule as a full edit: the payment's own domain.
+          if (!(await canWritePayment(current, { isGlobalAdmin, user }))) {
             return res
               .status(403)
               .json({ success: false, message: 'not allowed' })
@@ -168,7 +163,7 @@ export default async function handler(
           const response = await Payment.findOneAndUpdate(
             { _id: req.query.id },
             { $set: { template: templateKey } },
-            { new: true }
+            { returnDocument: 'after' }
           )
 
           return res.status(200).json({ success: true, data: response })
@@ -197,7 +192,7 @@ export default async function handler(
         const response: any = await Payment.findOneAndUpdate(
           { _id: req.query.id },
           update,
-          { new: true }
+          { returnDocument: 'after' }
         )
 
         await logPaymentMutation({

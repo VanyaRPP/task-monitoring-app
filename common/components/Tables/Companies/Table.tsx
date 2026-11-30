@@ -18,15 +18,13 @@ import {
 import { useGetCurrentUserQuery } from '@common/api/userApi/user.api'
 import type { IDebtorInflation } from '@common/api/debtorsApi/debtors.api.types'
 import { AppRoutes, Roles } from '@utils/constants'
+import DebtBadge from '@components/UI/Reusable/DebtBadge'
 import {
-  formatDebtAmount,
-  formatSignedDebt,
   getDebtSide,
   isAdminCheck,
   renderCurrency,
   renderPrice,
 } from '@utils/helpers'
-import { getDebtorTooltipColor } from '@utils/helpers'
 import s from './style.module.scss'
 import {
   Alert,
@@ -38,7 +36,6 @@ import {
   Tooltip,
   Dropdown,
   Switch,
-  Badge,
 } from 'antd'
 import { ColumnType } from 'antd/lib/table'
 import { useRouter } from 'next/router'
@@ -55,9 +52,12 @@ import TableFilterLink from '@components/UI/Reusable/TableFilterLink'
 import { TruncatedText } from '@components/UI/TruncatedText'
 import { widenFilterDropdown } from '../tableFilterHelpers'
 import {
+  excludeDisabledServices,
   extractDomainsFromRealEstates,
+  getDisabledServiceIds,
   getVisibleServices,
   shouldShowStandardServices,
+  STANDARD_COLUMN_SERVICE_IDS,
 } from '@utils/servicesVisibility'
 import { getTableScrollX } from '@utils/getTableScrollX'
 
@@ -75,11 +75,6 @@ type CompanyWithPayments = {
   totalDebt: number
   inflation?: IDebtorInflation | null
 }
-
-const INFLATION_METHOD_LABEL = {
-  balance: 'за залишком',
-  monthly: 'помісячно',
-} as const
 
 const STANDARD_SERVICE_NAMES = [
   'Опис',
@@ -249,6 +244,10 @@ const CompaniesTable: React.FC<Props> = ({
     () => extractDomainsFromRealEstates(filteredData),
     [filteredData]
   )
+  const disabledServiceIds = useMemo(
+    () => getDisabledServiceIds(visibleDomains),
+    [visibleDomains]
+  )
   const { data: domainTypeTemplates = [] } = useGetDomainTypeTemplatesQuery()
   const hasActiveFilters = !!(
     filters?.domain?.length ||
@@ -280,8 +279,11 @@ const CompaniesTable: React.FC<Props> = ({
         }
       })
 
-      return withoutStandard.filter((s) =>
-        activeServiceKeys.has(String(s.fieldName || s._id))
+      return excludeDisabledServices(
+        withoutStandard.filter((s) =>
+          activeServiceKeys.has(String(s.fieldName || s._id))
+        ),
+        visibleDomains
       )
     }
 
@@ -323,6 +325,7 @@ const CompaniesTable: React.FC<Props> = ({
     customServices: filteredCustomServices,
     setFilters,
     showStandardServices,
+    disabledServiceIds,
   })
 
   return (
@@ -417,6 +420,7 @@ const getDefaultColumns = ({
   customServices,
   setFilters,
   showStandardServices,
+  disabledServiceIds,
 }: {
   domainId?: string
   streetId?: string
@@ -440,14 +444,19 @@ const getDefaultColumns = ({
   customServices?: { _id: string; name: string; fieldName?: string }[]
   setFilters?: (filters: any) => void
   showStandardServices?: boolean
+  disabledServiceIds?: string[]
 }): ColumnType<any>[] => {
   const isOnPage = pathname === AppRoutes.REAL_ESTATE
 
   const selectedServices: string[] = filters?.services || []
   const showAllServices = selectedServices.length === 0
 
-  const shouldShowService = (key: string) =>
-    showAllServices || selectedServices.includes(key)
+  const disabledSet = new Set(disabledServiceIds ?? [])
+  const shouldShowService = (key: string) => {
+    const serviceId = STANDARD_COLUMN_SERVICE_IDS[key]
+    if (serviceId && disabledSet.has(serviceId)) return false
+    return showAllServices || selectedServices.includes(key)
+  }
 
   const columns: ColumnType<any>[] = [
     {
@@ -719,32 +728,6 @@ const getDefaultColumns = ({
         )
 
         if (debtor) {
-          const isCompanyDebtor = getDebtSide(debtor.totalDebt) === 'company'
-          const tooltipDebtor = (
-            <div>
-              <p>
-                <b>
-                  {isCompanyDebtor ? 'Компанія боржник' : 'Переплата компанії'}
-                </b>
-              </p>
-              <p>Назва компанії: {i}</p>
-              <p>
-                {isCompanyDebtor ? 'Сума боргу' : 'Сума переплати'}:{' '}
-                {formatDebtAmount(debtor.totalDebt)}
-              </p>
-              {isCompanyDebtor && debtor.inflation && (
-                <p>
-                  Інфляційні втрати: {formatDebtAmount(debtor.inflation.loss)}
-                  <br />
-                  <small>
-                    {debtor.inflation.from} – {debtor.inflation.to},{' '}
-                    {INFLATION_METHOD_LABEL[debtor.inflation.method]}
-                  </small>
-                </p>
-              )}
-            </div>
-          )
-
           const companyLabel = canFilter ? (
             <TableFilterLink
               label={i}
@@ -760,19 +743,14 @@ const getDefaultColumns = ({
           )
 
           return (
-            <Tooltip title={tooltipDebtor} placement="top">
-              <Badge
-                count={formatSignedDebt(debtor.totalDebt)}
-                title=""
-                color={getDebtorTooltipColor(debtor)}
-                overflowCount={Infinity}
-                style={{ cursor: 'pointer' }}
-                size="small"
-                offset={[10, 0]}
-              >
-                {companyLabel}
-              </Badge>
-            </Tooltip>
+            <DebtBadge
+              companyName={i}
+              totalDebt={debtor.totalDebt}
+              inflation={debtor.inflation}
+              offset={[10, 0]}
+            >
+              {companyLabel}
+            </DebtBadge>
           )
         }
       }

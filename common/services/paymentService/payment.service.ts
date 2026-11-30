@@ -1,5 +1,6 @@
 import Domain from '@modules/models/Domain'
-import Payment from '@modules/models/Payment'
+import Counter from '@modules/models/Counter'
+import Payment, { IPaymentModel } from '@modules/models/Payment'
 import RealEstate from '@modules/models/RealEstate'
 import Service from '@modules/models/Service'
 import {
@@ -10,43 +11,8 @@ import {
   getTotalGeneralSumPipeline,
 } from '@pages/api/spacehub/payment/pipelines'
 import { quarters } from '@utils/constants'
-import {
-  sendInvoiceEmail,
-  type InvoiceEmailPayment,
-} from '@utils/email/sendInvoiceEmail'
 import { PaymentStatus } from '@common/api/paymentApi/payment.api.types'
-import { FilterQuery } from 'mongoose'
-import { isDev } from '@utils/env'
-
-function isEmailDebugEnabled() {
-  return process.env.EMAIL_DEBUG === 'true' || isDev
-}
-
-function maskEmail(email?: string) {
-  if (!email) {
-    return 'missing'
-  }
-
-  const [localPart = '', domainPart = ''] = email.split('@')
-
-  if (!domainPart) {
-    return `${localPart.slice(0, 2)}***`
-  }
-
-  return `${localPart.slice(0, 2)}***@${domainPart}`
-}
-
-function maskEmails(emails: string[] = []) {
-  return emails.map((email) => maskEmail(email))
-}
-
-function logPaymentEmailDebug(stage: string, details: Record<string, unknown>) {
-  if (!isEmailDebugEnabled()) {
-    return
-  }
-  // eslint-disable-next-line no-console
-  console.info(`[payment-email] ${stage}`, details)
-}
+import mongoose, { QueryFilter } from 'mongoose'
 
 export interface PaymentQueryParams {
   streetIds?: string | string[]
@@ -72,6 +38,21 @@ export interface UserContext {
   isGlobalAdmin: boolean
   user: {
     email: string
+  }
+}
+
+/**
+ * `monthService` is a Mixed field: saved through the API it holds the id as a
+ * string, but older or server-written payments may hold an ObjectId - and a
+ * Mixed field is never cast, so a string filter alone skips those. Match both.
+ */
+function anyMonthServiceId(ids: string[]) {
+  return {
+    $in: ids.flatMap((id) =>
+      mongoose.isValidObjectId(id)
+        ? [id, new mongoose.Types.ObjectId(id)]
+        : [id]
+    ),
   }
 }
 
@@ -103,14 +84,14 @@ export async function getPayments(
       ? serviceIds.split(',').map((id) => decodeURIComponent(id))
       : serviceIds.map((id) => decodeURIComponent(id))
     : null
-  const options: FilterQuery<typeof Payment> = {}
+  const options: QueryFilter<IPaymentModel> = {}
 
   if (isGlobalAdmin) {
     if (companiesIds) {
       options.company = { $in: companiesIds }
     }
     if (streetsIds) {
-      options.street = { $in: streetIds }
+      options.street = { $in: streetsIds }
     }
     if (domainsIds) {
       options.domain = { $in: domainsIds }
@@ -135,7 +116,7 @@ export async function getPayments(
     }
 
     if (streetsIds) {
-      options.street = { $in: streetIds }
+      options.street = { $in: streetsIds }
     }
 
     const domains = await Domain.find({
@@ -150,7 +131,7 @@ export async function getPayments(
     const companies = await RealEstate.find({
       ...(companiesIds ? { _id: { $in: companiesIds } } : {}),
       adminEmails: user.email,
-      ...(domainIds ? { domain: { $in: domainIds } } : {}),
+      ...(domainsIds ? { domain: { $in: domainsIds } } : {}),
     })
 
     options.company = {
@@ -161,7 +142,7 @@ export async function getPayments(
     }
 
     if (streetsIds) {
-      options.street = { $in: streetIds }
+      options.street = { $in: streetsIds }
     }
   }
 
@@ -210,7 +191,7 @@ export async function getPayments(
   }
   // TODO: add security
   if (servicesIds) {
-    options.monthService = { $in: servicesIds }
+    options.monthService = anyMonthServiceId(servicesIds)
   }
 
   const invoiceDateRange = invoiceDateRangeCondition(
@@ -241,7 +222,7 @@ export async function getPayments(
       })
 
       options.$or = [
-        { monthService: { $in: serviceIds } },
+        { monthService: anyMonthServiceId(serviceIds) },
         {
           $and: [
             {
@@ -313,81 +294,73 @@ export async function getPayments(
   }
 }
 
-export async function getNextInvoiceNumber(): Promise<number> {
+const INVOICE_COUNTER_ID = 'invoiceNumber'
+
+async function getMaxUsedInvoiceNumber(): Promise<number> {
   const result = (await Payment.aggregate(getMaxInvoiceNumber())) as Array<{
     maxNumber?: number
   }>
-  return (result[0]?.maxNumber ?? 0) + 1
+  return Number(result[0]?.maxNumber) || 0
 }
 
-export async function createPayment(
-  body: any,
-  isAdmin: boolean,
-  options: { sendInvoiceEmail?: boolean } = {}
-) {
+/**
+ * The number the next invoice will most likely get - for showing in a form
+ * before it is saved. Not reserved: the real one is given out on save by
+ * reserveInvoiceNumbers, and may differ if someone else saves first.
+ */
+export async function getNextInvoiceNumber(): Promise<number> {
+  const [maxUsed, counter] = await Promise.all([
+    getMaxUsedInvoiceNumber(),
+    Counter.findById(INVOICE_COUNTER_ID).lean(),
+  ])
+  return Math.max(maxUsed, counter?.seq ?? 0) + 1
+}
+
+/**
+ * Reserves `count` consecutive invoice numbers and returns the first.
+ *
+ * Numbers used to be "max + 1" read by the browser when a form opened, so two
+ * invoices saved close together got the same number. Now they are handed out
+ * only here, on the server, at save time, by an atomic `$inc` on a counter.
+ * The counter is first raised to the highest number already in use, so it
+ * starts after existing data and skips past numbers edited in by hand.
+ */
+export async function reserveInvoiceNumbers(count = 1): Promise<number> {
+  const maxUsed = await getMaxUsedInvoiceNumber()
+
+  try {
+    await Counter.updateOne(
+      { _id: INVOICE_COUNTER_ID },
+      { $max: { seq: maxUsed } },
+      { upsert: true }
+    )
+  } catch (error: any) {
+    // Two first-ever reservations racing to create the counter: one upsert
+    // loses with a duplicate key, and the document now exists - raise it.
+    if (error?.code !== 11000) throw error
+    await Counter.updateOne(
+      { _id: INVOICE_COUNTER_ID },
+      { $max: { seq: maxUsed } }
+    )
+  }
+
+  const counter = await Counter.findOneAndUpdate(
+    { _id: INVOICE_COUNTER_ID },
+    { $inc: { seq: count } },
+    { returnDocument: 'after' }
+  ).lean()
+  return counter.seq - count + 1
+}
+
+export async function createPayment(body: any, isAdmin: boolean) {
   if (!isAdmin) throw new Error('not allowed')
 
-  // Renamed locally to avoid shadowing the imported `sendInvoiceEmail` function.
-  const { sendInvoiceEmail: shouldSendInvoiceEmail = true } = options
-
-  const payment = await Payment.create(body)
-
-  if (shouldSendInvoiceEmail && payment.type === 'debit') {
-    try {
-      logPaymentEmailDebug('prepare_started', {
-        paymentId: payment.id?.toString?.() || 'unknown',
-        invoiceNumber: payment.invoiceNumber,
-        domainId: payment.domain?.toString?.() || 'unknown',
-      })
-
-      const paymentSnapshot = (
-        typeof payment.toObject === 'function' ? payment.toObject() : payment
-      ) as InvoiceEmailPayment
-      const currentReceiver = paymentSnapshot.reciever || {}
-      const shouldLoadDomainData =
-        !currentReceiver.companyName ||
-        !currentReceiver.description ||
-        !currentReceiver.adminEmails?.length
-      const domain =
-        shouldLoadDomainData && payment.domain
-          ? await Domain.findById(payment.domain).select(
-              'adminEmails name description'
-            )
-          : null
-
-      paymentSnapshot.reciever = {
-        companyName: currentReceiver.companyName || domain?.name || 'invoice',
-        adminEmails: currentReceiver.adminEmails?.length
-          ? currentReceiver.adminEmails
-          : domain?.adminEmails || [],
-        description: currentReceiver.description || domain?.description || '',
-      }
-
-      logPaymentEmailDebug('receiver_resolved', {
-        paymentId: payment.id?.toString?.() || 'unknown',
-        invoiceNumber: payment.invoiceNumber,
-        usedDomainFallback: Boolean(domain),
-        recipients: maskEmails(paymentSnapshot.reciever.adminEmails),
-        sender: maskEmail(
-          process.env.EMAIL_FROM || process.env.EMAIL_SERVER_USER || 'missing'
-        ),
-      })
-
-      const emailSent = await sendInvoiceEmail(paymentSnapshot)
-
-      logPaymentEmailDebug('send_finished', {
-        paymentId: payment.id?.toString?.() || 'unknown',
-        invoiceNumber: payment.invoiceNumber,
-        emailSent,
-      })
-    } catch (error) {
-      console.error('[payment-email] send_failed', {
-        paymentId: payment.id?.toString?.() || 'unknown',
-        invoiceNumber: payment.invoiceNumber,
-        message: error?.message,
-      })
-    }
-  }
+  // The number is the server's to give, at save time - whatever the client
+  // showed in the form was only a preview.
+  const payment = await Payment.create({
+    ...body,
+    invoiceNumber: await reserveInvoiceNumbers(),
+  })
 
   return payment
 }
@@ -406,14 +379,17 @@ export interface DuplicatePaymentsResult {
 
 // Fields that must NOT be carried over to a duplicate: identity/versioning
 // (`_id`, `__v`), values we re-generate (`invoiceNumber`, `invoiceCreationDate`),
-// and payment-specific state that a fresh copy should not inherit (`transaction`).
-// A denylist keeps duplication resilient to new schema fields.
+// and payment-specific state that a fresh copy should not inherit
+// (`transaction`, and `status` - the copy has not been emailed yet, so the
+// schema default `draft` applies). A denylist keeps duplication resilient to
+// new schema fields.
 const NON_COPYABLE_PAYMENT_FIELDS = [
   '_id',
   '__v',
   'invoiceNumber',
   'invoiceCreationDate',
   'transaction',
+  'status',
 ] as const
 
 export async function duplicatePayments(
@@ -436,8 +412,6 @@ export async function duplicatePayments(
 
   // Resolve the next invoice number once and increment locally, instead of
   // running a `$max` aggregation per payment inside the loop.
-  let nextInvoiceNumber = await getNextInvoiceNumber()
-
   for (const source of sources) {
     const domainId = source.domain ? source.domain.toString() : null
     if (allowedDomainIds && (!domainId || !allowedDomainIds.has(domainId))) {
@@ -445,21 +419,16 @@ export async function duplicatePayments(
       continue
     }
 
-    const body = source.toObject() as Record<string, unknown>
+    const body: Record<string, unknown> = { ...source.toObject() }
     for (const field of NON_COPYABLE_PAYMENT_FIELDS) {
       delete body[field]
     }
-    body.invoiceNumber = nextInvoiceNumber
+    // createPayment gives the copy its own number.
     body.invoiceCreationDate = new Date()
 
     try {
-      const created = await createPayment(body, true, {
-        sendInvoiceEmail: false,
-      })
+      const created = await createPayment(body, true)
       createdIds.push(created.id.toString())
-      // Only advance the counter once the payment actually persisted, so a
-      // failed create leaves the number free for the next duplicate.
-      nextInvoiceNumber += 1
     } catch (error) {
       console.error('[payment-duplicate] create_failed', {
         sourceId: source._id.toString(),
