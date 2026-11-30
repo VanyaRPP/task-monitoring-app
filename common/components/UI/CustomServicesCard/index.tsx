@@ -381,9 +381,22 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
                           {!disabled && (
                             <Tooltip
                               title={
-                                hasNote
-                                  ? 'Редагувати внутрішню примітку'
-                                  : 'Додати внутрішню примітку'
+                                hasNote ? (
+                                  <div
+                                    data-testid="note-tooltip-content"
+                                    style={{
+                                      maxWidth: 320,
+                                      maxHeight: 240,
+                                      overflowY: 'auto',
+                                      whiteSpace: 'pre-wrap',
+                                      overflowWrap: 'anywhere',
+                                    }}
+                                  >
+                                    {service?.note}
+                                  </div>
+                                ) : (
+                                  'Додати примітку'
+                                )
                               }
                             >
                               <Button
@@ -399,9 +412,7 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
                                     ? '#722ed1'
                                     : token.colorTextSecondary,
                                 }}
-                              >
-                                Примітка
-                              </Button>
+                              />
                             </Tooltip>
                           )}
                         </span>
