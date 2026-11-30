@@ -21,9 +21,11 @@ import {
   useGetDomainFiltersQuery,
 } from '@common/api/filterApi/filter.api'
 import ModalDelete from '@components/UI/ModalDelete'
-import InflationOverridePanel, {
-  IDomainOption,
-} from '@components/InflationOverridePanel'
+import { useGetInflationIndexesQuery } from '@common/api/inflationIndexApi/inflationIndex.api'
+import {
+  buildInflationReference,
+  servicePeriodRange,
+} from '@utils/inflation-index/service-override'
 import type { ColumnsType } from 'antd/es/table'
 
 interface ServiceBlockProps {
@@ -115,18 +117,18 @@ const ServicesBlock: React.FC<ServiceBlockProps> = ({ sepDomainID }) => {
     month: filter?.month,
   })
 
-  const domainOptions: IDomainOption[] = useMemo(
-    () =>
-      (domainsFilter?.domainsFilter ?? []).map(({ text, value }) => ({
-        text: String(text),
-        value: String(value),
-      })),
-    [domainsFilter]
+  const periodRange = useMemo(
+    () => servicePeriodRange((servicesData?.data ?? []).map((s) => s.date)),
+    [servicesData]
   )
-  const filteredDomains = filter?.domain as unknown as string[] | undefined
-  const preferredDomainId =
-    sepDomainID ??
-    (filteredDomains?.length === 1 ? String(filteredDomains[0]) : undefined)
+  const { data: referenceIndexes } = useGetInflationIndexesQuery(
+    periodRange ?? undefined,
+    { skip: !periodRange }
+  )
+  const inflationReference = useMemo(
+    () => buildInflationReference(referenceIndexes),
+    [referenceIndexes]
+  )
 
   return (
     <>
@@ -165,14 +167,9 @@ const ServicesBlock: React.FC<ServiceBlockProps> = ({ sepDomainID }) => {
           domainsFilter={domainsFilter}
           streetsFilter={streetsFilter}
           dateFilters={dateFilters}
+          inflationReference={inflationReference}
         />
       </TableCard>
-      {isOnPage && domainOptions.length > 0 && (
-        <InflationOverridePanel
-          domains={domainOptions}
-          preferredDomainId={preferredDomainId}
-        />
-      )}
       <ModalDelete
         open={deleteModalOpen}
         onCancel={() => setDeleteModalOpen(false)}

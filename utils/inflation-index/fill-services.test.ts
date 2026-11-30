@@ -199,29 +199,51 @@ describe('fillServicesInflation', () => {
     expect(await fillServicesInflation({ ...SEPTEMBER_CPI, value: 99 })).toBe(0)
   })
 
-  it('домен із власним значенням за місяць отримує саме його', async () => {
-    const overridden = await domainWithInflation()
-    const neighbour = await domainWithInflation()
+  it('заповнює довідником навіть домен із застарілим доменним значенням', async () => {
+    const domain = await domainWithInflation()
     await DomainInflationOverride.create({
-      domain: overridden,
+      domain,
       year: 2026,
       month: 9,
       value: 101.7,
     })
-    const own = await insertService({
-      domain: overridden,
-      date: SEPTEMBER,
-      inflicionPrice: 0,
-    })
-    const other = await insertService({
-      domain: neighbour,
+    const empty = await insertService({
+      domain,
       date: SEPTEMBER,
       inflicionPrice: 0,
     })
 
-    expect(await fillServicesInflation(SEPTEMBER_CPI)).toBe(2)
+    expect(await fillServicesInflation(SEPTEMBER_CPI)).toBe(1)
 
-    expect((await load(own))?.inflicionPrice).toBe(101.7)
-    expect((await load(other))?.inflicionPrice).toBe(100.4)
+    expect((await load(empty))?.inflicionPrice).toBe(100.4)
+  })
+
+  it('не перезаписує вручну перевизначений індекс послуги і не чіпає інші місяці', async () => {
+    const domain = await domainWithInflation()
+    const overridden = await insertService({
+      domain,
+      date: SEPTEMBER,
+      inflicionPrice: 102.3,
+      customServices: [inflationRow(102.3), rentRow],
+    })
+    const neighbour = await insertService({
+      domain,
+      date: SEPTEMBER,
+      inflicionPrice: 0,
+      customServices: [inflationRow(0), rentRow],
+    })
+    const october = await insertService({
+      domain,
+      date: OCTOBER,
+      inflicionPrice: 0,
+    })
+
+    expect(await fillServicesInflation(SEPTEMBER_CPI)).toBe(1)
+
+    const own = await load(overridden)
+    expect(own?.inflicionPrice).toBe(102.3)
+    expect(own?.customServices?.[0]?.price).toBe(102.3)
+    expect((await load(neighbour))?.inflicionPrice).toBe(100.4)
+    expect((await load(october))?.inflicionPrice).toBe(0)
   })
 })

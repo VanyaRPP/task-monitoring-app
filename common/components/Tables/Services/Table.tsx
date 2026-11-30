@@ -13,10 +13,15 @@ import {
 } from '@common/api/serviceApi/service.api.types'
 import { useGetCurrentUserQuery } from '@common/api/userApi/user.api'
 import { dateToYear } from '@common/assets/features/formatDate'
-import { AppRoutes, Roles, ServiceName } from '@utils/constants'
+import { AppRoutes, Roles, ServiceName, ServiceType } from '@utils/constants'
 import { isAdminCheck, renderCurrency } from '@utils/helpers'
 import TableFilterLink from '@components/UI/Reusable/TableFilterLink'
 import { TruncatedText } from '@components/UI/TruncatedText'
+import InflationIndexValue from '@components/UI/InflationIndexValue'
+import {
+  IInflationReference,
+  servicePeriod,
+} from '@utils/inflation-index/service-override'
 import { widenFilterDropdown } from '../tableFilterHelpers'
 import { Alert, Button, Popconfirm, Table, Tooltip, message } from 'antd'
 import { ColumnType } from 'antd/lib/table'
@@ -47,6 +52,7 @@ interface Props {
   domainsFilter: any
   streetsFilter: any
   dateFilters: any
+  inflationReference?: IInflationReference
 }
 
 const ServicesTable: React.FC<Props> = ({
@@ -64,6 +70,7 @@ const ServicesTable: React.FC<Props> = ({
   domainsFilter,
   streetsFilter,
   dateFilters,
+  inflationReference,
 }) => {
   const router = useRouter()
   const { pathname } = router
@@ -182,7 +189,8 @@ const ServicesTable: React.FC<Props> = ({
           setServiceActions,
           serviceActions,
           filteredCustomServices,
-          setFilter
+          setFilter,
+          inflationReference
         )}
         dataSource={filteredData}
         scroll={{ x: 1750 }}
@@ -235,8 +243,12 @@ const getDefaultColumns = (
     preview: boolean
   },
   customServices?: { _id: string; name: string; fieldName?: string }[],
-  setFilter?: (filters: any) => void
+  setFilter?: (filters: any) => void,
+  inflationReference?: IInflationReference
 ): ColumnType<any>[] => {
+  const referenceFor = (service: IService) =>
+    service?.date ? inflationReference?.[servicePeriod(service.date)] : null
+
   const columns: ColumnType<any>[] = [
     {
       fixed: 'left',
@@ -346,6 +358,9 @@ const getDefaultColumns = (
       ellipsis: true,
       dataIndex: 'inflicionPrice',
       sorter: isOnPage ? (a, b) => a.inflicionPrice - b.inflicionPrice : null,
+      render: (value: number, record: IService) => (
+        <InflationIndexValue value={value} reference={referenceFor(record)} />
+      ),
     },
     {
       title: 'Опис',
@@ -389,7 +404,19 @@ const getDefaultColumns = (
               ? s.fieldName === custom.fieldName
               : String(s._id) === String(custom._id)
           )
-          return match ? renderCurrency(match.price) : '-'
+          if (!match) return '-'
+          if (custom.fieldName !== ServiceType.Inflicion) {
+            return renderCurrency(match.price)
+          }
+
+          return (
+            <InflationIndexValue
+              value={match.price}
+              reference={referenceFor(record)}
+            >
+              {renderCurrency(match.price)}
+            </InflationIndexValue>
+          )
         },
       })
     })

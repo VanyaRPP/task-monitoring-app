@@ -31,6 +31,9 @@ const PreviewServiceForm: FC<Props> = ({ form, currentService }) => {
       <Form.Item name="date" label="Місяць та рік">
         <MonthPicker format="MMMM YYYY" className={s.formInput} disabled />
       </Form.Item>
+      <Form.Item name="inflicionPrice" label="Індекс інфляції">
+        <Input className={s.formInput} disabled />
+      </Form.Item>
       <CustomServicesCard form={form} disabled />
       {/* <Form.Item name="rentPrice" label="Утримання приміщень (грн/м²)">
         <Input className={s.formInput} disabled />

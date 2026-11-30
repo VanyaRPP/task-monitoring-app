@@ -1,5 +1,6 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
 import { Form } from 'antd'
 import CustomServicesCard from './index'
@@ -54,6 +55,8 @@ jest.mock('antd', () => {
 
 const mockUseGetCurrentUserQuery = require('@common/api/userApi/user.api')
   .useGetCurrentUserQuery as jest.Mock
+// Kept for the tests that need the form to actually react to typing.
+const realUseWatch = Form.useWatch
 const useWatchSpy = jest.spyOn(Form, 'useWatch')
 
 const ALL_CUSTOM_SERVICES = [
@@ -202,5 +205,118 @@ describe('CustomServicesCard', () => {
       ([field]) => field === 'allServices'
     )
     expect(touchedAllServices).toBe(false)
+  })
+})
+
+const REFERENCE = 100.8
+
+const rows = (inflation: number | null) => [
+  { _id: 'rent', label: 'Оренда', fieldName: 'rentPrice', price: 25 },
+  {
+    _id: 'infl',
+    label: 'Індекс інфляції',
+    fieldName: 'inflicionPrice',
+    price: inflation,
+  },
+]
+
+const renderCard = (
+  inflation: number | null,
+  reference: number | null = REFERENCE
+) => {
+  const Wrapper = () => {
+    const [form] = Form.useForm()
+    return (
+      <Form form={form} initialValues={{ customServices: rows(inflation) }}>
+        <CustomServicesCard
+          form={form}
+          isServiceForm
+          inflationReference={reference}
+        />
+      </Form>
+    )
+  }
+  return render(<Wrapper />)
+}
+
+const inflationInput = () =>
+  screen.getByLabelText('Індекс інфляції') as HTMLInputElement
+const isMarked = () =>
+  !!inflationInput()
+    .closest('.ant-input-number')
+    ?.className.includes('overriddenInput')
+const hint = () => screen.queryByText(/Індекс змінено вручну/)
+
+describe('CustomServicesCard: overridden inflation index', () => {
+  beforeEach(() => {
+    mockUseGetCurrentUserQuery.mockReturnValue({
+      data: { roles: [Roles.DOMAIN_ADMIN] },
+    })
+    useWatchSpy.mockImplementation(realUseWatch)
+  })
+
+  it('does not mark an index equal to the reference', () => {
+    renderCard(REFERENCE)
+
+    expect(isMarked()).toBe(false)
+    expect(hint()).not.toBeInTheDocument()
+  })
+
+  it('marks an index that differs from the reference and names the reference', () => {
+    renderCard(101.5)
+
+    expect(isMarked()).toBe(true)
+    expect(hint()).toHaveTextContent(`Значення довідника: ${REFERENCE}`)
+  })
+
+  it('does not mark an empty index, which is still to be filled', () => {
+    renderCard(null)
+
+    expect(isMarked()).toBe(false)
+  })
+
+  it('does not mark anything when the month has no reference value', () => {
+    renderCard(101.5, null)
+
+    expect(isMarked()).toBe(false)
+  })
+
+  it('marks the value as soon as it is edited away from the reference', async () => {
+    renderCard(REFERENCE)
+
+    await userEvent.clear(inflationInput())
+    await userEvent.type(inflationInput(), '102')
+
+    await waitFor(() => expect(isMarked()).toBe(true))
+  })
+
+  it('drops the mark once the reference value is typed back', async () => {
+    renderCard(101.5)
+
+    await userEvent.clear(inflationInput())
+    await userEvent.type(inflationInput(), String(REFERENCE))
+
+    await waitFor(() => expect(isMarked()).toBe(false))
+    expect(hint()).not.toBeInTheDocument()
+  })
+
+  it('restores the reference value with the reset button', async () => {
+    renderCard(101.5)
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Повернути значення довідника' })
+    )
+
+    await waitFor(() => expect(inflationInput().value).toBe(String(REFERENCE)))
+    expect(isMarked()).toBe(false)
+  })
+
+  it('never marks other services', () => {
+    renderCard(101.5)
+
+    const rent = screen.getByLabelText('Оренда')
+    expect(rent.closest('.ant-input-number')?.className).not.toContain(
+      'overriddenInput'
+    )
   })
 })

@@ -63,6 +63,11 @@ const AddServiceModal: FC<Props> = ({
 
     const picked = dayjs(formData.date)
     const street = currentService?.street?._id?.toString() || formData.street
+    const inflicionPrice =
+      formData?.inflicionPrice ??
+      formData?.customServices?.find((c) => c.fieldName === 'inflicionPrice')
+        ?.price ??
+      0
     const serviceData = {
       domain: currentService?.domain?._id?.toString() || formData.domain,
       ...(street ? { street } : {}),
@@ -86,15 +91,11 @@ const AddServiceModal: FC<Props> = ({
         )?.price ||
         formData?.garbageCollectorPrice ||
         0,
-      inflicionPrice:
-        formData?.customServices?.find((c) => c.fieldName === 'inflicionPrice')
-          ?.price ||
-        formData?.inflicionPrice ||
-        0,
+      inflicionPrice,
       description: formData?.description || '',
       customServices: (formData?.customServices || []).map((row) =>
-        row.fieldName === 'inflicionPrice' && row.price == null
-          ? { ...row, price: 0 }
+        row.fieldName === 'inflicionPrice'
+          ? { ...row, price: inflicionPrice }
           : row
       ),
       losses: formData?.losses || null,

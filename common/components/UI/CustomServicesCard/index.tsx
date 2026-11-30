@@ -4,6 +4,12 @@ import { useGetCurrentUserQuery } from '@common/api/userApi/user.api'
 import { inputNumberParser, isAdminCheck } from '@utils/helpers'
 import { ServiceType } from '@utils/constants'
 import { CloseOutlined, CheckOutlined } from '@ant-design/icons'
+import cn from 'classnames'
+import {
+  InflationOverrideHint,
+  overriddenInputClassName,
+} from '@components/UI/InflationIndexValue'
+import { isInflationOverridden } from '@utils/inflation-index/service-override'
 
 type CustomServicesCardProps = {
   form: any
@@ -11,6 +17,7 @@ type CustomServicesCardProps = {
   allCustomServices?: any[]
   isServiceForm?: boolean
   skipAutoPopulate?: boolean
+  inflationReference?: number | null
 }
 
 const CustomServicesCard: FC<CustomServicesCardProps> = ({
@@ -19,6 +26,7 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
   allCustomServices = [],
   isServiceForm = false,
   skipAutoPopulate = false,
+  inflationReference = null,
 }) => {
   const { data: user } = useGetCurrentUserQuery()
   const isAdmin = useMemo(() => isAdminCheck(user?.roles), [user])
@@ -192,6 +200,11 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
           <>
             {fields.map((field, index) => {
               const service = customServices[index]
+              const isInflationRow =
+                isServiceForm && service?.fieldName === ServiceType.Inflicion
+              const overridden =
+                isInflationRow &&
+                isInflationOverridden(service?.price, inflationReference)
               return (
                 <Space
                   key={field.key}
@@ -218,8 +231,27 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
                     getValueProps={(v) =>
                       disabled ? { value: dashIfEmpty(v) } : { value: v }
                     }
+                    extra={
+                      overridden && (
+                        <InflationOverrideHint
+                          reference={inflationReference}
+                          onReset={
+                            disabled
+                              ? undefined
+                              : () =>
+                                  form.setFieldValue(
+                                    ['customServices', field.name, 'price'],
+                                    inflationReference
+                                  )
+                          }
+                        />
+                      )
+                    }
                   >
                     <InputNumber
+                      className={cn({
+                        [overriddenInputClassName]: overridden,
+                      })}
                       parser={inputNumberParser}
                       placeholder="Введіть значення"
                       style={{

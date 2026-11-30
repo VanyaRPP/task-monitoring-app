@@ -122,3 +122,88 @@ describe('ServicesTable domain name', () => {
     )
   })
 })
+
+describe('ServicesTable overridden inflation index', () => {
+  const SEPTEMBER = '2026-09-01T12:00:00.000Z'
+  const OCTOBER = '2026-10-01T12:00:00.000Z'
+  const reference = { '2026-09': 100.4, '2026-10': 101.2 }
+
+  beforeEach(() => {
+    ;(useDeleteServiceMutation as jest.Mock).mockReturnValue([
+      jest.fn(),
+      { isLoading: false },
+    ])
+  })
+
+  const service = (_id: string, date: string, inflicionPrice: number) => ({
+    _id,
+    domain: { _id: 'd1', name: 'ОСББ' },
+    street: { _id: `s-${_id}`, address: `вул. ${_id}` },
+    date,
+    inflicionPrice,
+  })
+
+  const renderTable = (data: ReturnType<typeof service>[]) =>
+    render(
+      <ServicesTable
+        {...(baseProps as any)}
+        services={{ data, total: data.length }}
+        inflationReference={reference}
+      />
+    )
+
+  const marked = () =>
+    Array.from(document.querySelectorAll('[data-overridden="true"]')).map(
+      (el) => el.textContent
+    )
+
+  it('marks only the service whose index differs from the reference', () => {
+    renderTable([
+      service('a', SEPTEMBER, 101.9),
+      service('b', SEPTEMBER, 100.4),
+    ])
+
+    expect(marked()).toEqual(['101.9'])
+    expect(screen.getByText('100.4')).not.toHaveAttribute('data-overridden')
+  })
+
+  it('compares each service against the reference of its own month', () => {
+    renderTable([
+      service('sep', SEPTEMBER, 101.2),
+      service('oct', OCTOBER, 101.2),
+    ])
+
+    expect(marked()).toEqual(['101.2'])
+  })
+
+  it('marks nothing when every service uses the reference', () => {
+    renderTable([service('a', SEPTEMBER, 100.4), service('b', OCTOBER, 101.2)])
+
+    expect(marked()).toEqual([])
+  })
+
+  it('marks the inflation custom-service column too', () => {
+    render(
+      <ServicesTable
+        {...(baseProps as any)}
+        customServices={[
+          { _id: 'cs', name: 'Індекс', fieldName: 'inflicionPrice' },
+        ]}
+        services={{
+          data: [
+            {
+              ...service('a', SEPTEMBER, 0),
+              customServices: [
+                { _id: 'cs', fieldName: 'inflicionPrice', price: 102 },
+              ],
+            },
+          ],
+          total: 1,
+        }}
+        inflationReference={reference}
+      />
+    )
+
+    expect(marked()).toHaveLength(1)
+  })
+})

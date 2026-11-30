@@ -3,7 +3,14 @@ import { IService } from '@common/api/serviceApi/service.api.types'
 import AddressesSelect from '@components/UI/Reusable/AddressesSelect'
 import DomainsSelect from '@components/UI/Reusable/DomainsSelect'
 import { usePreviousMonthService } from '@modules/hooks/useService'
-import { ConfigProvider, DatePicker, Form, FormInstance, Input } from 'antd'
+import {
+  ConfigProvider,
+  DatePicker,
+  Form,
+  FormInstance,
+  Input,
+  InputNumber,
+} from 'antd'
 import ukUA from 'antd/lib/locale/uk_UA'
 import dayjs from 'dayjs'
 import 'dayjs/locale/uk'
@@ -16,6 +23,14 @@ import { formatPeriod } from '@utils/debt-calculation/months'
 import { applyInflationDefault } from '@utils/inflation-index/service-defaults'
 import CustomServicesCard from '@components/UI/CustomServicesCard'
 import { LossesCollapse } from '@components/Losses/LossesCollapse'
+import {
+  InflationOverrideHint,
+  overriddenInputClassName,
+} from '@components/UI/InflationIndexValue'
+import { useInflationIndexSync } from '@modules/hooks/useInflationIndexSync'
+import { isInflationOverridden } from '@utils/inflation-index/service-override'
+import { ServiceType } from '@utils/constants'
+import cn from 'classnames'
 
 dayjs.locale('uk')
 
@@ -54,11 +69,23 @@ const AddServiceForm: React.FC<Props> = ({
       })
     : undefined
   const { data: indexes } = useGetInflationIndexesQuery(
-    { from: period, to: period, domainId: domainId || undefined },
+    { from: period, to: period },
     { skip: !period }
   )
   const indexValue =
     indexes?.find((item) => formatPeriod(item) === period)?.value ?? null
+
+  const sourceIndex = currentService
+    ? (currentService.inflicionPrice ??
+      currentService.customServices?.find(
+        (row) => row.fieldName === ServiceType.Inflicion
+      )?.price ??
+      null)
+    : (draft?.inflicionPrice ?? null)
+  const ownIndex = Form.useWatch('inflicionPrice', form) as
+    number | null | undefined
+  const indexOverridden = isInflationOverridden(ownIndex, indexValue)
+  useInflationIndexSync(form)
 
   const filteredServicesPrice = (customServices) => {
     return customServices?.map((service) => {
@@ -161,7 +188,9 @@ const AddServiceForm: React.FC<Props> = ({
       form.setFieldsValue({
         electricityPrice:
           source?.electricityPrice ?? previousMonth?.electricityPrice ?? 0,
-        inflicionPrice: source?.inflicionPrice ?? indexValue,
+        inflicionPrice: currentService
+          ? sourceIndex
+          : (draft?.inflicionPrice ?? indexValue),
         rentPrice: source?.rentPrice ?? previousMonth?.rentPrice ?? 0,
         waterPrice: source?.waterPrice ?? previousMonth?.waterPrice ?? 0,
         waterPriceTotal:
@@ -180,7 +209,16 @@ const AddServiceForm: React.FC<Props> = ({
         isVAT: source?.isVAT || true,
       })
     }
-  }, [form, source, previousMonth, initialCustomServices, indexValue])
+  }, [
+    form,
+    source,
+    currentService,
+    draft?.inflicionPrice,
+    sourceIndex,
+    previousMonth,
+    initialCustomServices,
+    indexValue,
+  ])
 
   const appliedIndex = useRef<number | null>(null)
   useEffect(() => {
@@ -190,6 +228,20 @@ const AddServiceForm: React.FC<Props> = ({
     if (Array.isArray(rows) && rows.length > 0) {
       const next = applyInflationDefault(rows, indexValue, appliedIndex.current)
       if (next !== rows) form.setFieldsValue({ customServices: next })
+    }
+
+    const [own] = applyInflationDefault(
+      [
+        {
+          fieldName: ServiceType.Inflicion,
+          price: form.getFieldValue('inflicionPrice'),
+        },
+      ],
+      indexValue,
+      appliedIndex.current
+    )
+    if (own.price !== form.getFieldValue('inflicionPrice')) {
+      form.setFieldValue('inflicionPrice', own.price)
     }
     appliedIndex.current = indexValue
   }, [currentService, form, indexValue])
@@ -218,6 +270,7 @@ const AddServiceForm: React.FC<Props> = ({
           domain: source?.domain?._id,
           street: source?.street?._id,
           date: dayjs(source?.date),
+          inflicionPrice: sourceIndex ?? undefined,
           description: source?.description,
           losses: source?.losses,
           consumedElectricity: source?.consumedElectricity ?? null,
@@ -239,7 +292,31 @@ const AddServiceForm: React.FC<Props> = ({
             className={s.formInput}
           />
         </Form.Item>
-        <CustomServicesCard form={form} isServiceForm={true} />
+        <Form.Item
+          name="inflicionPrice"
+          label="Індекс інфляції"
+          extra={
+            indexOverridden && (
+              <InflationOverrideHint
+                reference={indexValue}
+                onReset={() => form.setFieldValue('inflicionPrice', indexValue)}
+              />
+            )
+          }
+        >
+          <InputNumber
+            parser={inputNumberParser}
+            placeholder="Індекс з довідника"
+            className={cn(s.formInput, {
+              [overriddenInputClassName]: indexOverridden,
+            })}
+          />
+        </Form.Item>
+        <CustomServicesCard
+          form={form}
+          isServiceForm={true}
+          inflationReference={indexValue}
+        />
         {/* { !(initialCustomServices ?? []).some(item => item.fieldName === 'rentPrice') && // TODO: customServices
         <Form.Item
           name="rentPrice"

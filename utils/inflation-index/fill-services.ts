@@ -1,10 +1,10 @@
 import type { IInflationIndexInput } from '@common/api/inflationIndexApi/inflationIndex.api.types'
-import DomainInflationOverride from '@modules/models/DomainInflationOverride'
 import Service from '@modules/models/Service'
 import { ServiceType } from '@utils/constants'
 import { findDomainIdsByServiceType } from '@utils/domain/domains-by-service-type'
+import { SERVICE_TIMEZONE } from './service-override'
 
-export const SERVICE_TIMEZONE = 'Europe/Kyiv'
+export { SERVICE_TIMEZONE }
 
 const EMPTY = [null, 0]
 const emptyIndexFilter = {
@@ -80,27 +80,8 @@ export async function fillServicesInflation({
   value,
 }: IInflationIndexInput): Promise<number> {
   const domainIds = await findDomainIdsByServiceType(ServiceType.Inflicion)
-  if (domainIds.length === 0) return 0
 
-  const overrides = await DomainInflationOverride.find(
-    { domain: { $in: domainIds }, year, month },
-    'domain value'
-  ).lean()
-  const overridden = new Map(
-    overrides.map((item) => [String(item.domain), item.value])
-  )
-
-  let filled = await fillEmpty(
-    domainIds.filter((id) => !overridden.has(id)),
-    year,
-    month,
-    value
-  )
-  for (const [domainId, domainValue] of overridden) {
-    filled += await fillEmpty([domainId], year, month, domainValue)
-  }
-
-  return filled
+  return fillEmpty(domainIds, year, month, value)
 }
 
 export async function writeServicesIndex(
