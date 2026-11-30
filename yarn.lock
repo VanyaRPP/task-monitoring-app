@@ -1744,10 +1744,10 @@
     fast-deep-equal "^3.1.3"
     supercluster "^8.0.1"
 
-"@grammyjs/types@5.0.0":
-  version "5.0.0"
-  resolved "https://registry.yarnpkg.com/@grammyjs/types/-/types-5.0.0.tgz#356285d138a6d5817bbd202671399ef804f6de1b"
-  integrity sha512-iq1Qrq1iPKkB8yAa0qSuIURMZOCuqTY5pWy5gHpCeL1oQ+GPadGhw/cDTVE8waJwuCzacUzuIjRv1sESvk7u7A==
+"@grammyjs/types@5.2.0":
+  version "5.2.0"
+  resolved "https://registry.yarnpkg.com/@grammyjs/types/-/types-5.2.0.tgz#c3224ee24a02caff1953241269bc547a2f38d661"
+  integrity sha512-URnzUV3rBEkEtsHz/+/na8uDJS45eD0vXGM73Ucps2nKpdVfhT4+EyYV8lDftazVRoWN2mT2hjMzMEbSPURBhA==
 
 "@humanwhocodes/config-array@^0.13.0":
   version "0.13.0"
@@ -1953,6 +1953,11 @@
   version "9.0.0"
   resolved "https://registry.yarnpkg.com/@isaacs/cliui/-/cliui-9.0.0.tgz#4d0a3f127058043bf2e7ee169eaf30ed901302f3"
   integrity sha512-AokJm4tuBHillT+FpMtxQ60n8ObyXBatq7jD2/JA9dxbDDokKQm8KMht5ibGzLVU9IJDIKK4TPKgMHEYMn3lMg==
+
+"@isaacs/nonrecursive-glob-match@^1.1.0":
+  version "1.1.0"
+  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz#b1d69b8938aab4c292f7fde628c47dc1dbd737ef"
+  integrity sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==
 
 "@istanbuljs/load-nyc-config@^1.0.0":
   version "1.1.0"
@@ -2212,15 +2217,22 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
-"@kurkle/color@^0.3.0":
-  version "0.3.4"
-  resolved "https://registry.yarnpkg.com/@kurkle/color/-/color-0.3.4.tgz#4d4ff677e1609214fc71c580125ddddd86abcabf"
-  integrity sha512-M5UknZPHRu3DEDWoipU6sE8PdkZ6Z/S+v4dD+Ke8IaNlpdSQah50lz1KtcFBa2vsdOnwbbnxJwVM4wty6udA5w==
+"@kurkle/color@^0.6.6":
+  version "0.6.6"
+  resolved "https://registry.yarnpkg.com/@kurkle/color/-/color-0.6.6.tgz#34e3a0871371987dc00196e8fe883b0e37681faa"
+  integrity sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==
 
-"@mongodb-js/saslprep@^1.1.0", "@mongodb-js/saslprep@^1.4.11":
+"@mongodb-js/saslprep@^1.1.0":
   version "1.4.13"
   resolved "https://registry.yarnpkg.com/@mongodb-js/saslprep/-/saslprep-1.4.13.tgz#f559351f63af91b57a8068c977098ebff5994b15"
   integrity sha512-E3Sv4eCYAlKYUTx8S3ioQcDUscOif+8zZ5OnW1IzJ+Tt+EO+ke8mn+Y3FX6N1H79picwbdOavVOb1jPi2EOyrg==
+  dependencies:
+    sparse-bitfield "^3.0.3"
+
+"@mongodb-js/saslprep@^1.5.0":
+  version "1.6.3"
+  resolved "https://registry.yarnpkg.com/@mongodb-js/saslprep/-/saslprep-1.6.3.tgz#fcaf031c046a5dadcb1eb1dc45b52b349330f4f6"
+  integrity sha512-aHGFvT95c82CoQ7hb6qXpz8Hcc5PJb3ZtQ+P01QDBbyQday0mjcrJPeNJOHCgWe0pGX0zKmKP+1mWi/I/BCX9Q==
   dependencies:
     sparse-bitfield "^3.0.3"
 
@@ -2575,14 +2587,14 @@
   resolved "https://registry.yarnpkg.com/@react-google-maps/marker-clusterer/-/marker-clusterer-2.20.0.tgz#6b64177843a60c66e0ebaf85037a47ecd07007df"
   integrity sha512-tieX9Va5w1yP88vMgfH1pHTacDQ9TgDTjox3tLlisKDXRQWdjw+QeVVghhf5XqqIxXHgPdcGwBvKY6UP+SIvLw==
 
-"@reduxjs/toolkit@^2.13.0":
-  version "2.13.0"
-  resolved "https://registry.yarnpkg.com/@reduxjs/toolkit/-/toolkit-2.13.0.tgz#9603bebd496c1872deed336b2fabab891de7ac1f"
-  integrity sha512-f6jwVRfwW30+tnllz4YcsHHpPYYOE7abcHkyUCovD+P7DyhdAI5prz2Fh/8TLhakjpN+7aIEion1s5L/tvlYlA==
+"@reduxjs/toolkit@^2.15.0":
+  version "2.15.0"
+  resolved "https://registry.yarnpkg.com/@reduxjs/toolkit/-/toolkit-2.15.0.tgz#095b0a37eda330dbbfaba43868ea361b2adaa5c5"
+  integrity sha512-tHrFdR/AAbhhnL0/D3Abu60mAeyRqMAaq3pMeIKWRFWpzZek9LbGKk9J2U+Cl43FixzEDaYKk3zUoK7sFl98FA==
   dependencies:
     "@standard-schema/spec" "^1.0.0"
     "@standard-schema/utils" "^0.3.0"
-    immer "^11.0.0"
+    immer "^11.2.9"
     redux "^5.0.1"
     redux-thunk "^3.1.0"
     reselect "^5.1.0"
@@ -2754,26 +2766,26 @@
     magic-string "^0.25.0"
     string.prototype.matchall "^4.0.6"
 
-"@swagger-api/apidom-ast@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ast/-/apidom-ast-1.11.6.tgz#16588a310c4636afba6694235b9b1ed5d41460f0"
-  integrity sha512-HzudlOOzs17o2lDnDfcOFT5STKq4ckOYAK6jOaN5udDRA9luDm0axRuc3sHlImHDaOHFN+Yf+rp0zUpT+2Dsiw==
+"@swagger-api/apidom-ast@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ast/-/apidom-ast-1.15.0.tgz#62e5a6238e7ad66edaa066bd27c8ea7bfcc66b51"
+  integrity sha512-KKzgtaT42JN0ziT6OaC7PrEO8Nmg38uYXEQDgyEAiPkJy7Jdht9Hu/qFSOgvqSj8MdlLvhujqF9HSBV//gXdTQ==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-error" "1.11.6"
+    "@swagger-api/apidom-error" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     unraw "^3.0.0"
 
-"@swagger-api/apidom-core@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-core/-/apidom-core-1.11.6.tgz#98cff32e3cb8fae14114afeb3cf0a965b38af627"
-  integrity sha512-OdHzm974FpfYuO0L+W5B5x+byBMjs9gWuQy37LZYjIe4K8X8IHsN00KAgODLSKgccGlnWi4QBBs8WfHNgRWqGA==
+"@swagger-api/apidom-core@^1.14.0", "@swagger-api/apidom-core@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-core/-/apidom-core-1.15.0.tgz#478bc2ebd1477ff1a6f88827898edad1bce3bbf4"
+  integrity sha512-umi/tl5ou1bKF4PM1OuKSlza1GmiIDAGpULJ/0yZH0ijZ5V1vXrT+81Y5gr2aQ57Vqu/N/vZXHPz9g1ZiCwggg==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-ast" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
+    "@swagger-api/apidom-ast" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
     "@types/ramda" "~0.30.0"
     minim "~0.23.8"
     ramda "~0.30.0"
@@ -2781,319 +2793,383 @@
     short-unique-id "^5.3.2"
     ts-mixer "^6.0.3"
 
-"@swagger-api/apidom-error@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-error/-/apidom-error-1.11.6.tgz#cfea23f914789cb9be2b3c379993de95efc2980d"
-  integrity sha512-q44Zh9Ro0qDH/GLiFvGfe9tISSOSmq6ktrwmjuADVHwpAB//SfvhihIE9LwqNXYEZJTA4ExnFuxy01jiql++HQ==
+"@swagger-api/apidom-error@^1.14.0", "@swagger-api/apidom-error@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-error/-/apidom-error-1.15.0.tgz#a5172c7e0b4ee3dc4e902b2ebdb9b120164f1f9e"
+  integrity sha512-H7HNJoA6UX7fdNTnjTHzRlodMy9WnrXkpAQLqaE5LiNnE8W/d78lg+gkMAa+lkTrr0flKHqLZHuBmMQlh8H/ew==
   dependencies:
     "@babel/runtime-corejs3" "^7.20.7"
 
-"@swagger-api/apidom-json-pointer@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-json-pointer/-/apidom-json-pointer-1.11.6.tgz#6a47dffc53d208605837dcace3aac0e6afbf0266"
-  integrity sha512-sqRsfWsTEy+NQp5Ea3xwsGlPRYnXVLcf2WXCCrexcD2OrTOxhlZ6rCZQyc2trrUwAptna/Px/czVO+TjofXf4g==
+"@swagger-api/apidom-json-pointer@^1.14.0", "@swagger-api/apidom-json-pointer@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-json-pointer/-/apidom-json-pointer-1.15.0.tgz#c3f5d90c96b5b4eb574a80f7a7baddea02fcc04f"
+  integrity sha512-ZmOfIIsrxSS0jYAl8Ul7cFk1ERXbIeQ03BR3Cjl8VgdBLyppjaiVZcVXQ3Ha+7ciaIoiE7+SpHwyR0Mh2uWtqQ==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
     "@swaggerexpert/json-pointer" "^2.10.1"
 
-"@swagger-api/apidom-ns-api-design-systems@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-api-design-systems/-/apidom-ns-api-design-systems-1.11.6.tgz#49936cc582f5093c12787ebe422bae81fd8d8cd4"
-  integrity sha512-lp7YvMSXoW/UQVxOzJYCLVFIIPU2NYsT7mljIiPQTjUZAFuQ20Vi6v93YHfgVIXUj0yQYSraAnvXuO4GciWlPQ==
+"@swagger-api/apidom-ns-a2a-1@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-a2a-1/-/apidom-ns-a2a-1-1.15.0.tgz#efe29f2fb6fd61cbda5a77cea272c7800c83168a"
+  integrity sha512-jXjT4YmEfbaoj2BwZnbJFR9s+GLSn8WlgIZeG8PjT1c7XWXeXPoWW5+5G9hESMzA4ZT1AjfVydZfqxOUCQUddQ==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-1" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.3"
 
-"@swagger-api/apidom-ns-arazzo-1@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-arazzo-1/-/apidom-ns-arazzo-1-1.11.6.tgz#bfb86eced9f1c9322eb1081f863594a32fea2835"
-  integrity sha512-GiAuYiAMwfX2AhUq4ANpmNmjJxSWiTV4QJYJUX3wHZpyU4EMXEM/BTaExGQpbmu7ewRPF4Nve/d9PKNouNXhJQ==
+"@swagger-api/apidom-ns-api-design-systems@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-api-design-systems/-/apidom-ns-api-design-systems-1.15.0.tgz#10304b6dcb9982b564e96d9fcfdc68225b88c420"
+  integrity sha512-M08WfgKOasEJNRu/F5YcYkbnYMiWUPSDiM+7p8jbBkVOUvEq7p7MEK6dYes/ryg7Fm07TJ6BLwaK30aPHCM4Eg==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-json-schema-2020-12" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-1" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.3"
 
-"@swagger-api/apidom-ns-asyncapi-2@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-asyncapi-2/-/apidom-ns-asyncapi-2-1.11.6.tgz#d33412ec8ea57568809664eae81c7c23f5083aa0"
-  integrity sha512-RHTv4qINvCKe40bDyoWkhve/2/qv6GObFY0umALw2Lv1KiW2hjHrBO63Y+kU8vYu34bnhFCUDIqyCyEmJt6zkQ==
+"@swagger-api/apidom-ns-arazzo-1@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-arazzo-1/-/apidom-ns-arazzo-1-1.15.0.tgz#1d32d2fb9a28eb558bc98641558b032b9a7bdb65"
+  integrity sha512-80DYzzFmqUIL8X6YeoKZSzwwzc60yD1K/Sko6jpPM3HekxSv480I/TS0xag0rl+el0ivpApv0caN4cHLgXhuew==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-json-schema-draft-7" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-2020-12" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.3"
 
-"@swagger-api/apidom-ns-asyncapi-3@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-asyncapi-3/-/apidom-ns-asyncapi-3-1.11.6.tgz#e23afeead9e8b8978b7619fb1a55a5ea4240583d"
-  integrity sha512-bGUXNP+vS9bjNl8ehjmoyUck1liWjxOUQReLZG4yqIix7dHWvLSeDw1hi0pq1A+VWjixPazAcb9Y6f/t5Bqvyg==
+"@swagger-api/apidom-ns-asyncapi-2@^1.14.0", "@swagger-api/apidom-ns-asyncapi-2@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-asyncapi-2/-/apidom-ns-asyncapi-2-1.15.0.tgz#378a27892eda0b2229bb092eed2b84b71bfa837f"
+  integrity sha512-KS5ATEoeRWgd5XX96AATel89cTDNFsZy1z6fXdJA3GauGKji/Rck7IfK7lpgJG38fDbxcy0pR7QNDb+u816VnQ==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-asyncapi-2" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-draft-7" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.3"
 
-"@swagger-api/apidom-ns-json-schema-2019-09@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-json-schema-2019-09/-/apidom-ns-json-schema-2019-09-1.11.6.tgz#4e784d1e418ceddf141be9f0fd9bb98d5812a205"
-  integrity sha512-XZmo85MS8Y5bYzrxmYbbqvXOghWZt4tInhE26c5nGbKyCx5CbsLlhzcp0wMzkb5k22BnUmlwmniVFrnveYnOGQ==
+"@swagger-api/apidom-ns-asyncapi-3@^1.14.0", "@swagger-api/apidom-ns-asyncapi-3@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-asyncapi-3/-/apidom-ns-asyncapi-3-1.15.0.tgz#33b6faa40f87239157f6169c31cdd80a937d472a"
+  integrity sha512-uJrgHh9HKFreaJCKApK4Unrgx3YvsBNTUGjwwU3N4cG3g/SGp/CjGswrKkLCGGpqbl4b9kPsaw4K1XHddvsP3w==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
-    "@swagger-api/apidom-ns-json-schema-draft-7" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-asyncapi-2" "^1.15.0"
+    "@types/ramda" "~0.30.0"
+    ramda "~0.30.0"
+    ramda-adjunct "^5.0.0"
+    ts-mixer "^6.0.3"
+
+"@swagger-api/apidom-ns-json-schema-2019-09@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-json-schema-2019-09/-/apidom-ns-json-schema-2019-09-1.15.0.tgz#e3c116e3b86873f5f38e0c6c33fdc4805e78ffe4"
+  integrity sha512-Av94P2wGuP2WCJc58DXZMrEV1TJQHgenAv9KjiLd1HxYqDLA3hDVsPdkf/CshjU58KcbbmlVd5BtMHUX+u4Few==
+  dependencies:
+    "@babel/runtime-corejs3" "^7.26.10"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-draft-7" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.4"
 
-"@swagger-api/apidom-ns-json-schema-2020-12@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-json-schema-2020-12/-/apidom-ns-json-schema-2020-12-1.11.6.tgz#3da94800cd7f1b78e405de77ad612c4163bef1f0"
-  integrity sha512-WU6Vw8aa0TLs1COGHjCFS2gz6MkQzSNZYFejs7EtZOnlAkgG3TN8H55BHVoif1QGBlrhTQ6o6RxCdk5bI1WneQ==
+"@swagger-api/apidom-ns-json-schema-2020-12@^1.14.0", "@swagger-api/apidom-ns-json-schema-2020-12@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-json-schema-2020-12/-/apidom-ns-json-schema-2020-12-1.15.0.tgz#0c85809f4fcd8203cb5e8a6b374a2e831d4d7171"
+  integrity sha512-i9fxMDS/bxelYnwabApDLjKmeZaIs5lusRs+w9J77R3Yck5gIKQCTQUs4XrGYcChhrdl3bGx4eja3PCIuIYH/g==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
-    "@swagger-api/apidom-ns-json-schema-2019-09" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-2019-09" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.4"
 
-"@swagger-api/apidom-ns-json-schema-draft-4@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-json-schema-draft-4/-/apidom-ns-json-schema-draft-4-1.11.6.tgz#92e8541ab8041562d7b85e4965421a6d8e555021"
-  integrity sha512-kiYyTkUCsHBKS2EFTQgI0bF0yKjOlt+QMiPzsXKzHZ7+XqMmEeRBFn5wSfTF3h9aJ5JMgtmku4j3TtdlxEUvUA==
+"@swagger-api/apidom-ns-json-schema-draft-4@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-json-schema-draft-4/-/apidom-ns-json-schema-draft-4-1.15.0.tgz#c25faf495be6fdc4114e148a42ebd4501dabb722"
+  integrity sha512-XRbEh2XOrEa/DFyWMcVOqEMhPB/09MEEjNo0JyH95aBUAu/ymtw3yNQaqvr9bCm2Myt5fz6m/LIzSD3IGUui4w==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-ast" "1.11.6"
-    "@swagger-api/apidom-core" "1.11.6"
+    "@swagger-api/apidom-ast" "^1.15.0"
+    "@swagger-api/apidom-core" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.4"
 
-"@swagger-api/apidom-ns-json-schema-draft-6@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-json-schema-draft-6/-/apidom-ns-json-schema-draft-6-1.11.6.tgz#7e9cba45e6a547fa8023b0e3344705e6b380b845"
-  integrity sha512-vTlvnkmQ0UP0NeiPD8h6Kls2So8tNVruANah1n9BskJLUpvTVJV820HFDw88/+ocXUglAEg8aKENcPo0AWsrkw==
+"@swagger-api/apidom-ns-json-schema-draft-6@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-json-schema-draft-6/-/apidom-ns-json-schema-draft-6-1.15.0.tgz#e4c49de9be15660c0cab2ef6eb34fee40f015f0d"
+  integrity sha512-kbDMAFzQQXiHKZzTfvuJ2x0XYa9p5VcCSeVYVs1x3hyCNb5eerHz61t0SA9hpfavwgSymWyJHUu/PTxrZB4a8g==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
-    "@swagger-api/apidom-ns-json-schema-draft-4" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-draft-4" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.4"
 
-"@swagger-api/apidom-ns-json-schema-draft-7@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-json-schema-draft-7/-/apidom-ns-json-schema-draft-7-1.11.6.tgz#7861d3f5df88ea4690ca04475317e3700957082e"
-  integrity sha512-kddXboLPDceL0302icmJvltcg/LzwGPaK1W/35PiHbs0lCtgRg5bz8F0tzGbPa1zk6n2o5BSS8+YU0J6vGKf3g==
+"@swagger-api/apidom-ns-json-schema-draft-7@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-json-schema-draft-7/-/apidom-ns-json-schema-draft-7-1.15.0.tgz#d2624ef9b76d76a52c20fc3b05c4c5f14b7b1bb6"
+  integrity sha512-aTfLmH11DgCctv4qn4TG207AVFPNwkeaLl8sdyCOHGYJ4UtUv2ZsBGW4RqLY4pwGrRFF7+iUbYhfniTi4/vy6g==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
-    "@swagger-api/apidom-ns-json-schema-draft-6" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-draft-6" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.4"
 
-"@swagger-api/apidom-ns-openapi-2@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-openapi-2/-/apidom-ns-openapi-2-1.11.6.tgz#c5840a627a899b0e9ba80f9963514cd411e3f89c"
-  integrity sha512-eMlB/P7apYuiwiBPsCW5zc5cyb6T/ZY7VeMSLBBN/JDy8I4rtTpFQq3ltQKXJlFhU321CuCibRiZ6p7z45wWKw==
+"@swagger-api/apidom-ns-openapi-2@^1.14.0", "@swagger-api/apidom-ns-openapi-2@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-openapi-2/-/apidom-ns-openapi-2-1.15.0.tgz#616c7cb482d3758084c26d6d0d2fa737103821b9"
+  integrity sha512-wQ/kS6Ws8wpO11jhVnhmuuV4acZH4HqxeJZMPsUbaQzu5vFUu7T26yRhwDELrtZfArMhPCwSG7uVs51QiYQ1ug==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
-    "@swagger-api/apidom-ns-json-schema-draft-4" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-draft-4" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.3"
 
-"@swagger-api/apidom-ns-openapi-3-0@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-openapi-3-0/-/apidom-ns-openapi-3-0-1.11.6.tgz#346c25da13e123b35199e79bab1099f0ad51921c"
-  integrity sha512-RGngR9Daer9PtkPevSKgBqWZdXxCbDyjudadq0CImqFfjYd8OWhya20haKbPGpJuHDz7Rwmu2m92+0wZFjCcew==
+"@swagger-api/apidom-ns-openapi-3-0@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-openapi-3-0/-/apidom-ns-openapi-3-0-1.15.0.tgz#605017436102cf409e7a02d26955205caff8290e"
+  integrity sha512-rpI2Q8HjaC4gz+lb2rX2xce3hqlA154vQfhyOgCv3G2/p0DTsRvVex0UjofDcCqfpUJ70AyaOhUG7o+XeM9+8A==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
-    "@swagger-api/apidom-ns-json-schema-draft-4" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-draft-4" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.3"
 
-"@swagger-api/apidom-ns-openapi-3-1@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-openapi-3-1/-/apidom-ns-openapi-3-1-1.11.6.tgz#a9219c27fdc63575375fc9a77ccc29a1e09af4ea"
-  integrity sha512-mZe+3NgDxTjUmitxxgvlmLyK9mWSNkQajqA26j9JxcFdEvN/lcp/EsjxMX5kST4E0Qm4tQKD0i1QnJmjBSaHWw==
+"@swagger-api/apidom-ns-openapi-3-1@^1.14.0", "@swagger-api/apidom-ns-openapi-3-1@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-openapi-3-1/-/apidom-ns-openapi-3-1-1.15.0.tgz#16458ce2bbc24f8c12d600625a4f6e4e65bf778d"
+  integrity sha512-j+8PUqI8RvaI06iQVFTTZIeu3OeU++e5m1w3gTw46jy96yddaChoC1DEPBupk5Hd/faCkQn++4d6QHknMN8oWA==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-ast" "1.11.6"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-json-pointer" "1.11.6"
-    "@swagger-api/apidom-ns-json-schema-2020-12" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-0" "1.11.6"
+    "@swagger-api/apidom-ast" "^1.15.0"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-json-pointer" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-2020-12" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-0" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.3"
 
-"@swagger-api/apidom-ns-openapi-3-2@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-openapi-3-2/-/apidom-ns-openapi-3-2-1.11.6.tgz#a6c8f30a07eae0d8cca76baa84e790cd4781874c"
-  integrity sha512-TBDgIDAZodphp/1DS+mTilPLfTS84e/IXGEoRCE/MFrLKa4GZFY7bx8hXQmgGJfDWwxsNcQk5Q/X+SCi+WQg0g==
+"@swagger-api/apidom-ns-openapi-3-2@^1.14.0", "@swagger-api/apidom-ns-openapi-3-2@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-ns-openapi-3-2/-/apidom-ns-openapi-3-2-1.15.0.tgz#7d0e141625ca47867412455670e11ee140d0cbd2"
+  integrity sha512-qYz7Pe2+ZRy8k/P7RIDexlb21RH5EnNsp9BG7gSP+4ik1eBWBRjD2YhDhvnrH4bc3WYtIaXR1rGG/2hi7XMxew==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-ast" "1.11.6"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-json-pointer" "1.11.6"
-    "@swagger-api/apidom-ns-json-schema-2020-12" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-0" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-1" "1.11.6"
+    "@swagger-api/apidom-ast" "^1.15.0"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-json-pointer" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-2020-12" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-0" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-1" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
     ts-mixer "^6.0.3"
 
-"@swagger-api/apidom-parser-adapter-api-design-systems-json@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-api-design-systems-json/-/apidom-parser-adapter-api-design-systems-json-1.11.6.tgz#9ff731c99426a5caddbf870f335337f0291f2300"
-  integrity sha512-vFwzMj6z5HBf8d8DM0eNjVkaI2hiewE4+RDkTYhpfydAUq8m8jTuzJCf7DDdQ0YdvHH7/Zwdj4EshYnzEAp8Aw==
+"@swagger-api/apidom-parser-adapter-a2a-json-1@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-a2a-json-1/-/apidom-parser-adapter-a2a-json-1-1.15.0.tgz#4452fa5989dcf5586a27aab6b1e5154e3ac404c6"
+  integrity sha512-szRPykNQPvFoJSsFzf1S7CEKGsioS2B2X8fbchNTCNDzLpdJsOgHXEaQ96rr46ERrTMbmuIz6XjP30gd7D/3jw==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-api-design-systems" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-json" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-a2a-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-api-design-systems-yaml@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-api-design-systems-yaml/-/apidom-parser-adapter-api-design-systems-yaml-1.11.6.tgz#1d32ef1a594f148a1d6e7b8451cc9f227398673e"
-  integrity sha512-bwRh9F9phloYhpQJImsFuY3e8M5uf9lf436zqU413UCNnbU0F1p4HzIxKjFeIwXxiTzHfN89tCpsrPRsmLySaA==
+"@swagger-api/apidom-parser-adapter-a2a-yaml-1@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-a2a-yaml-1/-/apidom-parser-adapter-a2a-yaml-1-1.15.0.tgz#2e7f952cd10739d0da7a5dabfd793b1d7f04af6f"
+  integrity sha512-ZEdlxdAW/zndAc939LAiha4Hw4doMptigWSZJdkJ+bqAr7KkfagQc6crlDZ2W4V7SZBRe7s4ZM18KRGlwyTh9Q==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-api-design-systems" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-yaml-1-2" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-a2a-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-arazzo-json-1@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-arazzo-json-1/-/apidom-parser-adapter-arazzo-json-1-1.11.6.tgz#220e1b98df5a60ad5742f2a400255d400c1263da"
-  integrity sha512-opQc80CzT9buTKr3Q4k8R1DxVFJpHuJ4ej1Z6V4glGd7d2gEoabMkLKT9v9nKy50XLhJUTLkA86MLEyZPHxsfQ==
+"@swagger-api/apidom-parser-adapter-api-design-systems-json@^1.14.0", "@swagger-api/apidom-parser-adapter-api-design-systems-json@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-api-design-systems-json/-/apidom-parser-adapter-api-design-systems-json-1.15.0.tgz#3ae0734d1f433985506fcaf7655dcd4e7a302308"
+  integrity sha512-EabC8ByK5tHmyzVZcse99EFVp6C2Ljia7hMuy/kgujx561zd90tFRJR6mtAL+pX3MQ2+mjiSHcsNx6DVGDcMNw==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-arazzo-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-json" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-api-design-systems" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-arazzo-yaml-1@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-arazzo-yaml-1/-/apidom-parser-adapter-arazzo-yaml-1-1.11.6.tgz#37164ad7d29d8ceebd5572b2e775a611ef43b351"
-  integrity sha512-7wMLd6yGGNW0UI1ourkMfGJaR79fav1HntVCC0IvmcaO5u8X6gUIwDpqMcIuX71Ipw1FHX2x9PKSakMiWy5LJQ==
+"@swagger-api/apidom-parser-adapter-api-design-systems-yaml@^1.14.0", "@swagger-api/apidom-parser-adapter-api-design-systems-yaml@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-api-design-systems-yaml/-/apidom-parser-adapter-api-design-systems-yaml-1.15.0.tgz#1a400a0e259752a7b086d769bffe6f9be70f3f4d"
+  integrity sha512-zHfBgqz1RfIpMwN3khBVS68Q8fn79Mas/hxQasYShEeJ902sgZWtYbkL1M1c3Gfmrcw3mNVzmlqHWyvF7E0++Q==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-arazzo-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-yaml-1-2" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-api-design-systems" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-asyncapi-json-2@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-asyncapi-json-2/-/apidom-parser-adapter-asyncapi-json-2-1.11.6.tgz#b0807731ff24e6c93907c5930f31a421c6fcf47d"
-  integrity sha512-jsx299Uconwq9oPHDNK51v3VPqm7JqkvovM2w/azW4aXQNv9u3ZcSqHMAbfC8KpYCbnx0LIuCU9OgRyH8dj8Nw==
+"@swagger-api/apidom-parser-adapter-arazzo-json-1@^1.14.0", "@swagger-api/apidom-parser-adapter-arazzo-json-1@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-arazzo-json-1/-/apidom-parser-adapter-arazzo-json-1-1.15.0.tgz#489c3214daf516a8fab00b4c543f9b131751de50"
+  integrity sha512-gycdWG9gYIMzBDwdNGAKuqy0dp5RRJsvO15KxPnxRoYSI95Njid0BU5s0XCMn6m54svGgfmHs1nhmtZ/FiWDvQ==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-asyncapi-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-json" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-arazzo-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-asyncapi-json-3@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-asyncapi-json-3/-/apidom-parser-adapter-asyncapi-json-3-1.11.6.tgz#887be5467d356ba818029d454b00c101ef326f96"
-  integrity sha512-JePNK/AwnJk+U0yxUKDQynq6ER8Snx/zcZKxar+cBy/COMj1EV0Bif0vUdmF3RCEoPjoXNRq2HfBIbZ6yT+9AQ==
+"@swagger-api/apidom-parser-adapter-arazzo-yaml-1@^1.14.0", "@swagger-api/apidom-parser-adapter-arazzo-yaml-1@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-arazzo-yaml-1/-/apidom-parser-adapter-arazzo-yaml-1-1.15.0.tgz#94a52eef2949864b3d50c4d6310470a342f198a4"
+  integrity sha512-ZAc1ztVUzqDrJjdZhs5tBn6qJ1vo2PYKZ7kQApg7dPjnHOKUNZIArPiMOSrx/CcDXrfeU/T0K2iXBlld6MGOGQ==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-asyncapi-3" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-json" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-arazzo-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-asyncapi-yaml-2@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-asyncapi-yaml-2/-/apidom-parser-adapter-asyncapi-yaml-2-1.11.6.tgz#34a47f93582d42f3b8ee90f3dc76ca02b1fa5c43"
-  integrity sha512-SJqn9y4tPSCq6dfE5hHYGpl45oLwogbXtrsbd4IWmAFrxT9VnbSUSyGmLm+bBYycQiXsvg0SJ7QRuecCeEJvfw==
+"@swagger-api/apidom-parser-adapter-asyncapi-json-2@^1.14.0", "@swagger-api/apidom-parser-adapter-asyncapi-json-2@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-asyncapi-json-2/-/apidom-parser-adapter-asyncapi-json-2-1.15.0.tgz#8751fcd69e167e0790da7a30c0e250ae149a9999"
+  integrity sha512-TY1SGGpxujfG515+DO9JoSsnYv3sPzsz3p6Zy/+2O+6X6CBcGvQ4fKfoa2aULlluM5wyjnydRb4qs/whjKNp0A==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-asyncapi-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-yaml-1-2" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-asyncapi-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-asyncapi-yaml-3@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-asyncapi-yaml-3/-/apidom-parser-adapter-asyncapi-yaml-3-1.11.6.tgz#df6c9f9bcab15c0f92ca7efa510dd21761b6a641"
-  integrity sha512-gTDh14ge0xBHu+44I/oBsKFC24sFK18yaL3paEdi0LGdSVKYmAbPyOaQbX3JEJ5BkOAwLvXAEQBm2snZ75JcXw==
+"@swagger-api/apidom-parser-adapter-asyncapi-json-3@^1.14.0", "@swagger-api/apidom-parser-adapter-asyncapi-json-3@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-asyncapi-json-3/-/apidom-parser-adapter-asyncapi-json-3-1.15.0.tgz#b4ed5eb61a93a310b2037c999bbb5da93b052afc"
+  integrity sha512-XRluLdh8NaPWdkgF7lbPJNEx7hZnAiVR7DcO+5EJfHzw2ACeAAzr9vOYkApZ6yM4oWgqfA5RRsmlrjjC08c9dw==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-asyncapi-3" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-yaml-1-2" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-asyncapi-3" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-json@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-json/-/apidom-parser-adapter-json-1.11.6.tgz#b29c1f49afe7998b23d9be19cd6ca05a5ace86a8"
-  integrity sha512-LIbKkaydhviIJJ9VdMMmDrx96B2H21l1deH+osQt9QyrBr6Cdpo0NCv1xMr8TZi7CRjm6YD7+ec8mNmUNu54Bw==
+"@swagger-api/apidom-parser-adapter-asyncapi-yaml-2@^1.14.0", "@swagger-api/apidom-parser-adapter-asyncapi-yaml-2@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-asyncapi-yaml-2/-/apidom-parser-adapter-asyncapi-yaml-2-1.15.0.tgz#324ba70ca4b727f82ef3efa34f3a6bdf151abcdc"
+  integrity sha512-VpEj2Lgz3eEXCv69Lm7M1pAPCh1q8FtpcqT7i/2d300Z33sY4gMbF2APJZN/u9XZuGQ6ZkWiis1nI0kQDK5giA==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-ast" "1.11.6"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-asyncapi-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
+    "@types/ramda" "~0.30.0"
+    ramda "~0.30.0"
+    ramda-adjunct "^5.0.0"
+
+"@swagger-api/apidom-parser-adapter-asyncapi-yaml-3@^1.14.0", "@swagger-api/apidom-parser-adapter-asyncapi-yaml-3@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-asyncapi-yaml-3/-/apidom-parser-adapter-asyncapi-yaml-3-1.15.0.tgz#11528fa12939cd94ffe66f09802a58940fcffc92"
+  integrity sha512-fH9+aRZ6cThZHSXF7v1cq8+6I/4luumoZb+/+dHD4H6jfaCxxY5UdXF0yJcPlhGYAZIZgTUHR/cbdgJks2VTTQ==
+  dependencies:
+    "@babel/runtime-corejs3" "^7.26.10"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-asyncapi-3" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
+    "@types/ramda" "~0.30.0"
+    ramda "~0.30.0"
+    ramda-adjunct "^5.0.0"
+
+"@swagger-api/apidom-parser-adapter-json-schema-json-2020-12@^1.14.0", "@swagger-api/apidom-parser-adapter-json-schema-json-2020-12@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-json-schema-json-2020-12/-/apidom-parser-adapter-json-schema-json-2020-12-1.15.0.tgz#982020cf6cd2cdea1967f86cc3dcbd90c966b0fe"
+  integrity sha512-OM+rSR8pmfrXEGsDUpMLZ5Rh7Vk0FWlI3b7pp33ujYsQ/SsoPMVKvZC7/2ZWYqOfYy4MhBIUnkU9e99eprM93w==
+  dependencies:
+    "@babel/runtime-corejs3" "^7.26.10"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-2020-12" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
+    "@types/ramda" "~0.30.0"
+    ramda "~0.30.0"
+    ramda-adjunct "^5.0.0"
+
+"@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12@^1.14.0", "@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12/-/apidom-parser-adapter-json-schema-yaml-2020-12-1.15.0.tgz#ef6939af42331c2f2a2210537c21747bc6510b4d"
+  integrity sha512-Vm5utRDSTogRR1aDlzr799ozcz3CFeF71r6I+7/uhC//P7+n87IjH8QNkp74RTN4ieNEC1K8JC0AI4WETZ8oIw==
+  dependencies:
+    "@babel/runtime-corejs3" "^7.26.10"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-2020-12" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
+    "@types/ramda" "~0.30.0"
+    ramda "~0.30.0"
+    ramda-adjunct "^5.0.0"
+
+"@swagger-api/apidom-parser-adapter-json@^1.14.0", "@swagger-api/apidom-parser-adapter-json@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-json/-/apidom-parser-adapter-json-1.15.0.tgz#95e9293b5109642d1fb0b1c9e2dc345efcce6972"
+  integrity sha512-5qtiatLBEimKJPCufJCbEik9rj/IFtpLldhCuXP7YXu0K+x4AXHBcbce5LFQA5BJroJMMyUboL34HykK8RXO6g==
+  dependencies:
+    "@babel/runtime-corejs3" "^7.26.10"
+    "@swagger-api/apidom-ast" "^1.15.0"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
@@ -3101,119 +3177,119 @@
     tree-sitter-json "=0.24.8"
     web-tree-sitter "=0.24.5"
 
-"@swagger-api/apidom-parser-adapter-openapi-json-2@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-json-2/-/apidom-parser-adapter-openapi-json-2-1.11.6.tgz#20608114472e0aa685a36fdcf4087449fe7468e0"
-  integrity sha512-AeaRUdwEtQ1ThWQ3d47ZEH3WGLIHFR9Z5+uBhuYeT0jke0fHlLW6tnBWseZZ91Fk7Xo0sJR0fMnXRuCeBs4qTQ==
+"@swagger-api/apidom-parser-adapter-openapi-json-2@^1.14.0", "@swagger-api/apidom-parser-adapter-openapi-json-2@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-json-2/-/apidom-parser-adapter-openapi-json-2-1.15.0.tgz#c1fe6f9f06e4cb0dfe05ca01ef49847a93f147a5"
+  integrity sha512-RsLXNsKd/DxZAfJlJPFk/9qrQKGbjmEvrL8e4+g8EsWFInBQMvos0SUB578BFpLDMJSrAFrh7apQvuRqylQD+g==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-json" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-openapi-json-3-0@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-json-3-0/-/apidom-parser-adapter-openapi-json-3-0-1.11.6.tgz#152fde9eff4bb5dd57dff42ab7794f0d3389671b"
-  integrity sha512-KJ9NyuwhRc17GKMMF9IS/wFbzJ2hRNssoza16v2mVhL+xs+1qYrUi5sOwb2vCWWfNtso8Wst/ILQWxYbhFfEHw==
+"@swagger-api/apidom-parser-adapter-openapi-json-3-0@^1.14.0", "@swagger-api/apidom-parser-adapter-openapi-json-3-0@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-json-3-0/-/apidom-parser-adapter-openapi-json-3-0-1.15.0.tgz#ceab9d9bc3ef398c2177e52002371402007ac70b"
+  integrity sha512-E3ylB8OP1hifH+qNI1zYUO9lZdvPxT5vEABthj9Zb/owA9SXzCXqBpggPRwkoWGV9EpYwrFQhPcTF1J/INb+9A==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-0" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-json" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-0" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-openapi-json-3-1@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-json-3-1/-/apidom-parser-adapter-openapi-json-3-1-1.11.6.tgz#c232086982d47498fadec97a901b129b6b598ac0"
-  integrity sha512-9CG6vfA5usCEYf18g7+SYVRhD/zds8vvwV8gnF6gyrJOK+RbaAeVp1/Oeg499uRXy8D1LvypY07eB8aeVsaw3w==
+"@swagger-api/apidom-parser-adapter-openapi-json-3-1@^1.14.0", "@swagger-api/apidom-parser-adapter-openapi-json-3-1@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-json-3-1/-/apidom-parser-adapter-openapi-json-3-1-1.15.0.tgz#37261d1ed373d88aac978bc53c30780ef9526a47"
+  integrity sha512-QZMwpuwZs9pVmtYbFV3CESjTfcoINXobvkB1/oWaV44lhY9hoL4FiGsjaDophtlzvTujR+H29fIiPO0KGjtbEA==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-json" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-openapi-json-3-2@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-json-3-2/-/apidom-parser-adapter-openapi-json-3-2-1.11.6.tgz#cf42b2691aed2ec902e34dd5a1847772e2e63ee3"
-  integrity sha512-2EGjNq/tSFDJLVw46ApAaG2cRTxHF0Hhba5jEe5JiHTf52qZi0aPoi+YDxNnMvDKIzTrcEw34ZQddACu/JvOhQ==
+"@swagger-api/apidom-parser-adapter-openapi-json-3-2@^1.14.0", "@swagger-api/apidom-parser-adapter-openapi-json-3-2@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-json-3-2/-/apidom-parser-adapter-openapi-json-3-2-1.15.0.tgz#c2d40c57b42ddea9c7a89292d35e7d8ca9d36cfc"
+  integrity sha512-QPFPr0vToLExOUq3oqDdI9gpgzWeZqNk9GWG+qHn0JX9FCKIybeKCmyGb1MFuHCvLB2xHfhG+BVYlZK/qaGdRw==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-json" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-openapi-yaml-2@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-yaml-2/-/apidom-parser-adapter-openapi-yaml-2-1.11.6.tgz#b845dc45127cb6f27e27d3c2a5f3b60023c77468"
-  integrity sha512-ohy7FFWM0DN0bhIqHUZJrx8qCN0qGnvjf8xqJGx/cRfxmqToEeukAXvrBBhBhtz4eqLKiSeE9TkdgHPYRRDZWg==
+"@swagger-api/apidom-parser-adapter-openapi-yaml-2@^1.14.0", "@swagger-api/apidom-parser-adapter-openapi-yaml-2@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-yaml-2/-/apidom-parser-adapter-openapi-yaml-2-1.15.0.tgz#8e15aa0caee09bf73bedcc710cb62c8db95b2aba"
+  integrity sha512-Ij4GzYvjU6UDjb39ztZv23J5qzJU0fWusRcMQ/Fu7xEeN3RyyJICXZG9ix+GjukVLUk/EixKsaud98EMAoLv5Q==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-yaml-1-2" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-openapi-yaml-3-0@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-yaml-3-0/-/apidom-parser-adapter-openapi-yaml-3-0-1.11.6.tgz#1a5f2aef630783f972ea2e247452a305f83a6ebd"
-  integrity sha512-6U+yTLDTdlMs68YLVKsOOpN3eFlFWeo0wbkkSSDQw7ugfpUi2PEEsjrQ+C6cviPYH3ZfZNchlj4EZaNFtMZ1/Q==
+"@swagger-api/apidom-parser-adapter-openapi-yaml-3-0@^1.14.0", "@swagger-api/apidom-parser-adapter-openapi-yaml-3-0@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-yaml-3-0/-/apidom-parser-adapter-openapi-yaml-3-0-1.15.0.tgz#9e3aad76ffe54ea59599556b80f8753cdca9288e"
+  integrity sha512-HlWjfkxlJkYJV2dRVvO76nk+gqmDVk3nWWELsi86QsQhLhQbmDrcTJjg9t7EWRU9YlNF+xHARq1ylX+5NmSskg==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-0" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-yaml-1-2" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-0" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-openapi-yaml-3-1@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-yaml-3-1/-/apidom-parser-adapter-openapi-yaml-3-1-1.11.6.tgz#803b6dfb6110bd2c0e8bc30693f97501f7b4795d"
-  integrity sha512-P3t3Q4uUt92ZUrm0zPlWacPRWDHfMFqlFXdzH5dJN5phyQMMu08vdPFMaWFPv+w48wcZFXbrT/GeilorAoPlDw==
+"@swagger-api/apidom-parser-adapter-openapi-yaml-3-1@^1.14.0", "@swagger-api/apidom-parser-adapter-openapi-yaml-3-1@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-yaml-3-1/-/apidom-parser-adapter-openapi-yaml-3-1-1.15.0.tgz#9ebb3074f58fe7fd359f47a637ddca7c9c708df3"
+  integrity sha512-n95O8uPYD6mmsGYRz0MkHrzR2lIDCFojqlygEoziGQaEKAMpi/nglJnp3Un5eE4eLWxM5N/eeacTpGGlnQ397Q==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-yaml-1-2" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-openapi-yaml-3-2@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-yaml-3-2/-/apidom-parser-adapter-openapi-yaml-3-2-1.11.6.tgz#35d687638072e0f96913e1a2f35db344deebbd67"
-  integrity sha512-bty6P85OHEV4YCdbVlNTsJRXZPs4ii3ynzTISURoIuyn08Y28C/Pm9H484Pl4iC9t16d1TKGngTAWc5RX0ve1Q==
+"@swagger-api/apidom-parser-adapter-openapi-yaml-3-2@^1.14.0", "@swagger-api/apidom-parser-adapter-openapi-yaml-3-2@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-openapi-yaml-3-2/-/apidom-parser-adapter-openapi-yaml-3-2-1.15.0.tgz#e4495e20d8003351ea68a90567651adba92c3245"
+  integrity sha512-suXMImLcS3KMH8IJ/XG4pyQo6eyHvxl53Kkmyy1DeMzd9w07l2Rh9Rt/rohJIxss5j7ff+Dw5ad0/yn9K9n1SA==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-yaml-1-2" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
 
-"@swagger-api/apidom-parser-adapter-yaml-1-2@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-yaml-1-2/-/apidom-parser-adapter-yaml-1-2-1.11.6.tgz#f2219339f09917e5a8a70d781922f95fec437daa"
-  integrity sha512-voxU8HMUypS36DYmZX8OsZ9pHz0hoT66GiBXjGKb1ETkXQR/8rVIYJnbxvVqtyXUI82aZy3dRTcXd6C2BHqH/A==
+"@swagger-api/apidom-parser-adapter-yaml-1-2@^1.14.0", "@swagger-api/apidom-parser-adapter-yaml-1-2@^1.15.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-parser-adapter-yaml-1-2/-/apidom-parser-adapter-yaml-1-2-1.15.0.tgz#5865568bf4909780c229567a833f23518209ef00"
+  integrity sha512-fthP2w722THaHZOQYPj7jNqLUucVmkdSUTaGj9E+xH1HgsacePipdvV7hkTDq9nkj43uCnCE5bz8HZ9DPlKHSQ==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-ast" "1.11.6"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
+    "@swagger-api/apidom-ast" "^1.15.0"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
     "@tree-sitter-grammars/tree-sitter-yaml" "=0.7.1"
     "@types/ramda" "~0.30.0"
     ramda "~0.30.0"
@@ -3221,45 +3297,51 @@
     tree-sitter "=0.22.4"
     web-tree-sitter "=0.24.5"
 
-"@swagger-api/apidom-reference@1.11.6":
-  version "1.11.6"
-  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-reference/-/apidom-reference-1.11.6.tgz#020ec617cb05e8bc8ed9f9c9c6d7d2ac01be5cc3"
-  integrity sha512-wAU/b6fBw0zS2KLvbiwY13apXbXO43N+CnlnHvGuOf4WjV+msdcb31OPUAehMENsC1BUcrf/vroQj+lJqz77dA==
+"@swagger-api/apidom-reference@^1.14.0":
+  version "1.15.0"
+  resolved "https://registry.yarnpkg.com/@swagger-api/apidom-reference/-/apidom-reference-1.15.0.tgz#312a53dc6f2f43973e0ca36766a980c5e1d81143"
+  integrity sha512-tod1U4BDvmk0ET5Q509XF+LxA9lagjX0OxpxNdmdJiPxq8C8R5XYN8l744tANLuc3c83m09slOHfeCIG9f8P1w==
   dependencies:
     "@babel/runtime-corejs3" "^7.26.10"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
+    "@swagger-api/apidom-core" "^1.15.0"
+    "@swagger-api/apidom-error" "^1.15.0"
     "@types/ramda" "~0.30.0"
-    axios "^1.18.0"
-    minimatch "^10.2.6"
+    axios "^1.20.0"
+    minimatch "^11.0.1"
     ramda "~0.30.0"
     ramda-adjunct "^5.0.0"
   optionalDependencies:
-    "@swagger-api/apidom-json-pointer" "1.11.6"
-    "@swagger-api/apidom-ns-arazzo-1" "1.11.6"
-    "@swagger-api/apidom-ns-asyncapi-2" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-2" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-0" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-1" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-api-design-systems-json" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-api-design-systems-yaml" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-arazzo-json-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-arazzo-yaml-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-asyncapi-json-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-asyncapi-json-3" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-asyncapi-yaml-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-asyncapi-yaml-3" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-json" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-json-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-json-3-0" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-json-3-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-json-3-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-yaml-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-0" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-yaml-1-2" "1.11.6"
+    "@swagger-api/apidom-json-pointer" "^1.15.0"
+    "@swagger-api/apidom-ns-a2a-1" "^1.15.0"
+    "@swagger-api/apidom-ns-arazzo-1" "^1.15.0"
+    "@swagger-api/apidom-ns-asyncapi-2" "^1.15.0"
+    "@swagger-api/apidom-ns-json-schema-2020-12" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-2" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-0" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-1" "^1.15.0"
+    "@swagger-api/apidom-ns-openapi-3-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-a2a-json-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-a2a-yaml-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-api-design-systems-json" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-api-design-systems-yaml" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-arazzo-json-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-arazzo-yaml-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-asyncapi-json-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-asyncapi-json-3" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-asyncapi-yaml-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-asyncapi-yaml-3" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json-schema-json-2020-12" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-openapi-json-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-openapi-json-3-0" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-openapi-json-3-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-openapi-json-3-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-openapi-yaml-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-0" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-1" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-2" "^1.15.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.15.0"
 
 "@swaggerexpert/cookie@^2.0.2":
   version "2.0.2"
@@ -4563,12 +4645,12 @@ axe-core@^4.10.0:
   resolved "https://registry.yarnpkg.com/axe-core/-/axe-core-4.12.1.tgz#69fe2bf6dfc0b24973af91b1d8e945f79e1b7c44"
   integrity sha512-s7iGf5GaVMxEG0ENN9x+xTr7GFZCb1ZP/1uATUpCEK2X78nDB3RwbtFCo9pGAf9ru+VwoQ464DkaLEeRM08wJA==
 
-axios@^1.18.0:
-  version "1.20.0"
-  resolved "https://registry.yarnpkg.com/axios/-/axios-1.20.0.tgz#515513445aa60e71d04b6521ca6210829ccb4786"
-  integrity sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg==
+axios@^1.20.0:
+  version "1.21.1"
+  resolved "https://registry.yarnpkg.com/axios/-/axios-1.21.1.tgz#e15d57924d677aea9adb9f06b112b13b9ea0b9dd"
+  integrity sha512-6eI5Q/Y4u/Um9dDlsRoq5pY2rxnUTv+L4PpLitnbk/i4jb3MxLZ5CsN5Ih3IysbeRYK4pR+P7qfMsOQl9fwwFQ==
   dependencies:
-    follow-redirects "^1.16.0"
+    follow-redirects "^1.16.2"
     form-data "^4.0.6"
     https-proxy-agent "^5.0.1"
     proxy-from-env "^2.1.0"
@@ -4794,6 +4876,13 @@ brace-expansion@^2.0.1, brace-expansion@^2.0.2:
   dependencies:
     balanced-match "^1.0.0"
 
+brace-expansion@^5.0.12:
+  version "5.1.0"
+  resolved "https://registry.yarnpkg.com/brace-expansion/-/brace-expansion-5.1.0.tgz#719c6a5c65fc0dee849b69ff25b4c023458537e2"
+  integrity sha512-aa11Dv491GKnYqxaul3aRJ0szew7yMJMfZPnqD44NjGrZXoj62l41OEDDpdpC4eE2P88vBFfLuSyRhpG91NUvg==
+  dependencies:
+    balanced-match "^4.0.2"
+
 brace-expansion@^5.0.8:
   version "5.0.12"
   resolved "https://registry.yarnpkg.com/brace-expansion/-/brace-expansion-5.0.12.tgz#995fbb4750a77c4d16a7dc942ff2ca6ef8e675ec"
@@ -4840,10 +4929,10 @@ bson@^4.7.2:
   dependencies:
     buffer "^5.6.0"
 
-bson@^7.2.0:
-  version "7.3.1"
-  resolved "https://registry.yarnpkg.com/bson/-/bson-7.3.1.tgz#0cfaf8cfededa55c5e5ea0169738f2a439e7948d"
-  integrity sha512-h/C0qe6857pQhcSJHLfsR1uYGj98Ge3wKAD3Ed9KqH3wcVh+BM4Jq4xISD7vs9OPuT07n+q3QQVjslJ286j6ag==
+bson@^7.3.2:
+  version "7.3.4"
+  resolved "https://registry.yarnpkg.com/bson/-/bson-7.3.4.tgz#5ecd7387584e20324dd105e23eeb063fc0d95bb3"
+  integrity sha512-eb33j2Ha6xgygjJ8bhI3sYaI9cLAbSaopZLRJQ5/rxk32XyBSoVVcbeHIzVGJx1SyQpyyoElkoEZgQrg+RVVoA==
 
 buffer-crc32@^1.0.0:
   version "1.0.0"
@@ -4980,12 +5069,12 @@ chardet@^2.1.1:
   resolved "https://registry.yarnpkg.com/chardet/-/chardet-2.2.0.tgz#005d664f2cbd4961888d2e2c32c5a69e59d8eec4"
   integrity sha512-rddelWYNPRrXq6PtNEN2S3f6t9ILzvqaN5pVgi4kqt9jHQaXIial9PznB5iSPVlQSLNaaH22ItWz3EJtQ10+OA==
 
-chart.js@^4.4.0:
-  version "4.5.1"
-  resolved "https://registry.yarnpkg.com/chart.js/-/chart.js-4.5.1.tgz#19dd1a9a386a3f6397691672231cb5fc9c052c35"
-  integrity sha512-GIjfiT9dbmHRiYi6Nl2yFCq7kkwdkp1W/lp2J99rX0yo9tgJGn3lKQATztIjb5tVtevcBtIdICNWqlq5+E8/Pw==
+chart.js@^4.6.2:
+  version "4.6.2"
+  resolved "https://registry.yarnpkg.com/chart.js/-/chart.js-4.6.2.tgz#f18912826f0b49ca558a5999eedcf0a49640aefe"
+  integrity sha512-xachB+pPHjp0syJi7llUBA1w3kMYl6NF3o7eVrvjnWCT+IB2zMaF2pX5UYDiwbbfsioFEIRnAjreNOMsGj5TIA==
   dependencies:
-    "@kurkle/color" "^0.3.0"
+    "@kurkle/color" "^0.6.6"
 
 chokidar@^3.4.2:
   version "3.6.0"
@@ -5804,10 +5893,10 @@ domhandler@^5.0.2, domhandler@^5.0.3:
   dependencies:
     domelementtype "^2.3.0"
 
-dompurify@^3.4.13:
-  version "3.4.16"
-  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.4.16.tgz#c51b3709ea15ee9abb07e804f2ef30ea9b953128"
-  integrity sha512-sqo+pNp3qRhCIpbgRi1y8Tgk27Bo2Ry7w0dC1NBeNTdZChWjz9Xb/KOoZbRP/R6pQZ80Qw8YhXw13hWWBbMRnQ==
+dompurify@^3.4.17:
+  version "3.5.0"
+  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.5.0.tgz#4df6b4440b60c8ce3de64d743a11aef9fd4a2891"
+  integrity sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==
   optionalDependencies:
     "@types/trusted-types" "^2.0.7"
 
@@ -6616,10 +6705,15 @@ flru@^1.0.2:
   resolved "https://registry.yarnpkg.com/flru/-/flru-1.0.2.tgz#1ae514c62b8b035ffff9ca9e4563ddcc817f4845"
   integrity sha512-kWyh8ADvHBFz6ua5xYOPnUroZTT/bwWfrCeL0Wj1dzG4/YOmOcfJ99W8dOVyyynJN35rZ9aCOtHChqQovV7yog==
 
-follow-redirects@^1.15.2, follow-redirects@^1.15.6, follow-redirects@^1.16.0:
+follow-redirects@^1.15.2, follow-redirects@^1.15.6:
   version "1.16.0"
   resolved "https://registry.yarnpkg.com/follow-redirects/-/follow-redirects-1.16.0.tgz#28474a159d3b9d11ef62050a14ed60e4df6d61bc"
   integrity sha512-y5rN/uOsadFT/JfYwhxRS5R7Qce+g3zG97+JrtFZlC9klX/W5hD7iiLzScI4nZqUS7DNUdhPgw4xI8W2LuXlUw==
+
+follow-redirects@^1.16.2:
+  version "1.16.3"
+  resolved "https://registry.yarnpkg.com/follow-redirects/-/follow-redirects-1.16.3.tgz#62b60932427f616327014a5e401e8fc5e9027e9b"
+  integrity sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A==
 
 for-each@^0.3.3, for-each@^0.3.5:
   version "0.3.5"
@@ -6909,12 +7003,12 @@ graceful-fs@^4.1.6, graceful-fs@^4.2.0, graceful-fs@^4.2.9:
   resolved "https://registry.yarnpkg.com/graceful-fs/-/graceful-fs-4.2.11.tgz#4183e4e8bf08bb6e05bbb2f7d2e0c8f712ca40e3"
   integrity sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==
 
-grammy@^1.46.0:
-  version "1.46.0"
-  resolved "https://registry.yarnpkg.com/grammy/-/grammy-1.46.0.tgz#2d28f620fc68997acd5306c3232b380270900e06"
-  integrity sha512-/8Qw+iisrUdOMk+p2mjEHouMm/BBdBEN1DHh16wiTpRUZkxDG3PxexdjCvR+wvK3LWPdrEvnQbdrwpU954sPhg==
+grammy@^1.48.0:
+  version "1.48.0"
+  resolved "https://registry.yarnpkg.com/grammy/-/grammy-1.48.0.tgz#70e717fce27b908eb75b5ba74f38fec85dd36775"
+  integrity sha512-/QMphprJxroslpNCFR3SFQwOobjf6uCAmz+OzK94FAVvhQxG/NmKqnkLVhnKkcZ6hruwAFKka6+34Zzg5CjAiQ==
   dependencies:
-    "@grammyjs/types" "5.0.0"
+    "@grammyjs/types" "5.2.0"
     abort-controller "^3.0.0"
     debug "^4.4.3"
     node-fetch "^2.7.0"
@@ -6929,10 +7023,10 @@ graphql@^16.8.1:
   resolved "https://registry.yarnpkg.com/graphql/-/graphql-16.14.2.tgz#83faf25869e3df727cc855161db5da85b0e5b2c0"
   integrity sha512-Chq1s4CY7jmh8gO2qvLIJyfCDIN+EHLFW/9iShnp1z8FjBQMoodWP1kDC36VAMXXIvAjj4ARa7ntfAV2BrjsbA==
 
-gsap@^3.13.0:
-  version "3.15.0"
-  resolved "https://registry.yarnpkg.com/gsap/-/gsap-3.15.0.tgz#7851baaffc77642f2db3b1749d3634f9b5a19d14"
-  integrity sha512-dMW4CWBTUK1AEEDeZc1g4xpPGIrSf9fJF960qbTZmN/QwZIWY5wgliS6JWl9/25fpTGJrMRtSjGtOmPnfjZB+A==
+gsap@^3.15.1:
+  version "3.15.1"
+  resolved "https://registry.yarnpkg.com/gsap/-/gsap-3.15.1.tgz#593af220d8bec874b30c4f4b2f459057bf6fe5a1"
+  integrity sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==
 
 handlebars@^4.7.9:
   version "4.7.9"
@@ -7162,10 +7256,10 @@ ignore@^7.0.5:
   resolved "https://registry.yarnpkg.com/ignore/-/ignore-7.0.6.tgz#6a57aaef4c90df27ac3590875d29e8f11988c88e"
   integrity sha512-BAg6QkE8W+TuQLrrw0Ugr7HegXduRuuj8/ti2kSOc+jz1dmx8/WNcjr6XGnq5YpDWxFwwaavqD0+jIUOKelTsw==
 
-immer@^11.0.0:
-  version "11.1.15"
-  resolved "https://registry.yarnpkg.com/immer/-/immer-11.1.15.tgz#1b178a9338486ade5939fa76cff43f4a49001eb0"
-  integrity sha512-VrNANlmnWQnh5COXIIOQXM9oOJw7naGKlBT74ZOOR6lpVXc3gFEu9FJLDFcpCJ2j+NWr8TIwtWD//T6ZX6TKiQ==
+immer@^11.2.9:
+  version "11.2.14"
+  resolved "https://registry.yarnpkg.com/immer/-/immer-11.2.14.tgz#4b93be37dc879e59c1cb274a701b2cf2ebc31491"
+  integrity sha512-Xujh/D+NWN1mM/eJb30ASOOTrI74DA6BV+SdkvfeIvHt8Pk70h0lP5l4LRIvBcEujxbw7LbVTFvcxgGg6pgvKA==
 
 immutable@^5.1.5, immutable@^5.1.9:
   version "5.1.9"
@@ -8254,10 +8348,10 @@ jws@^4.0.1:
     jwa "^2.0.1"
     safe-buffer "^5.0.1"
 
-kareem@3.4.0:
-  version "3.4.0"
-  resolved "https://registry.yarnpkg.com/kareem/-/kareem-3.4.0.tgz#66b3d09ac43ba1c8611df2c69fe1424f0acd49b2"
-  integrity sha512-JAKhnR4S027v/8949QXNInRskgETCg9rFUMi1VjhGbjX+XltCAAEFcXykkSocNkom1kc66EMJfjWvhj87BDQKg==
+kareem@3.4.1:
+  version "3.4.1"
+  resolved "https://registry.yarnpkg.com/kareem/-/kareem-3.4.1.tgz#468c10416476f86bcef127d00f937cbb0a029e3b"
+  integrity sha512-UlgCAFNAdk/HLSsbfkmbH8pJqpEN52Ek8RG53Ys1i3Q3gbCQruSrWpplZlgIGyDHX/LNoLW97ei3OG43s7UhUA==
 
 kdbush@^4.0.2:
   version "4.1.0"
@@ -8611,12 +8705,20 @@ minim@~0.23.8:
   dependencies:
     lodash "^4.15.0"
 
-minimatch@^10.1.1, minimatch@^10.2.2, minimatch@^10.2.6:
+minimatch@^10.1.1, minimatch@^10.2.2:
   version "10.2.6"
   resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-10.2.6.tgz#fd956bbe0b77241e9f15ac5dccb1c638060968ef"
   integrity sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==
   dependencies:
     brace-expansion "^5.0.8"
+
+minimatch@^11.0.1:
+  version "11.0.9"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.9.tgz#00d0088671fa0d872ba1e2578f5abf3be0fe878e"
+  integrity sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==
+  dependencies:
+    "@isaacs/nonrecursive-glob-match" "^1.1.0"
+    brace-expansion "^5.0.12"
 
 minimatch@^3.0.4, minimatch@^3.0.5, minimatch@^3.1.1, minimatch@^3.1.2:
   version "3.1.5"
@@ -8662,13 +8764,13 @@ mongodb-connection-string-url@^2.6.0:
     "@types/whatwg-url" "^8.2.1"
     whatwg-url "^11.0.0"
 
-mongodb-connection-string-url@^7.0.1:
-  version "7.0.2"
-  resolved "https://registry.yarnpkg.com/mongodb-connection-string-url/-/mongodb-connection-string-url-7.0.2.tgz#a58163e04a900b7da38054de03b36d6f8b6d3ad1"
-  integrity sha512-ZoS07RoFqpKYQwAk59qmrx8+jJHNHU30UjlU96QktiGn1ltvDr+vCznLX5DiUBLEpMAHatHNWV1nM/74ul66kA==
+mongodb-connection-string-url@^7.0.2:
+  version "7.0.3"
+  resolved "https://registry.yarnpkg.com/mongodb-connection-string-url/-/mongodb-connection-string-url-7.0.3.tgz#c88676fc7cda77f700e9afab2a332246bcf0d016"
+  integrity sha512-5I/pX3C2gPEz1EDdYMdZwBx1b/jE/f+J+KItSUJ02uQZ66bbe7kHKjv2uqCHJWaMCagem3dyfWqoAcv+XYZ6aw==
   dependencies:
     "@types/whatwg-url" "^13.0.0"
-    whatwg-url "^14.1.0"
+    whatwg-url "^15.0.1"
 
 mongodb-memory-server-core@8.16.1:
   version "8.16.1"
@@ -8699,14 +8801,14 @@ mongodb-memory-server@^8.16.1:
     mongodb-memory-server-core "8.16.1"
     tslib "^2.6.1"
 
-mongodb@*, mongodb@~7.6:
-  version "7.6.0"
-  resolved "https://registry.yarnpkg.com/mongodb/-/mongodb-7.6.0.tgz#183daf2b1094fc68ceadaadfcb3a3c0654b829d1"
-  integrity sha512-WbZ6OCjYw2c53LOjfkQa+reXr7kIiOVpXXglnASFuiMtif0BvsMwHe3ClJHLm1/r7wJFwaasfFtD6iYIktB01g==
+mongodb@*, mongodb@~7.9:
+  version "7.9.1"
+  resolved "https://registry.yarnpkg.com/mongodb/-/mongodb-7.9.1.tgz#ed40b18d292d6065d58adb9284407e5909830d20"
+  integrity sha512-OWtk/bcf8tx4Qe6lB8OsMksOwGGhC2FH+zl5UNwE+L7uz2VQDhCcnJThAvInEaBrEDaSsUWlMRbuFR4/TjF44w==
   dependencies:
-    "@mongodb-js/saslprep" "^1.4.11"
-    bson "^7.2.0"
-    mongodb-connection-string-url "^7.0.1"
+    "@mongodb-js/saslprep" "^1.5.0"
+    bson "^7.3.2"
+    mongodb-connection-string-url "^7.0.2"
 
 mongodb@^4.16.0:
   version "4.17.2"
@@ -8720,28 +8822,28 @@ mongodb@^4.16.0:
     "@aws-sdk/credential-providers" "^3.186.0"
     "@mongodb-js/saslprep" "^1.1.0"
 
-mongoose@^9.10.0:
-  version "9.10.0"
-  resolved "https://registry.yarnpkg.com/mongoose/-/mongoose-9.10.0.tgz#50355898bebcb803f52112a30f0228d396e27f7b"
-  integrity sha512-Kr0J3a61sMxjiLY4QqaL0U+iTA534MB0YKHIvFmMfEgnv5feWwwi9fYkq+WfOQrEIi5mT9GB7sIYt2scM1oZ+w==
+mongoose@^9.13.1:
+  version "9.13.1"
+  resolved "https://registry.yarnpkg.com/mongoose/-/mongoose-9.13.1.tgz#3ed07847c6c6d1cb7ccc90af7cbbbe1eb7bf566e"
+  integrity sha512-P2rNBaSgGIYDrAQtN/4xmsSMFy00UKhWED5pTuhpSzknopozrtdgRu9KFrZZmxpFX7Z4f2Jl5nFoo8iHVBzE/A==
   dependencies:
     "@standard-schema/spec" "^1.1.0"
-    kareem "3.4.0"
-    mongodb "~7.6"
+    kareem "3.4.1"
+    mongodb "~7.9"
     mpath "0.9.0"
-    mquery "6.0.0"
+    mquery "6.0.1"
     ms "2.1.3"
-    sift "17.1.3"
+    sift "17.1.4"
 
 mpath@0.9.0:
   version "0.9.0"
   resolved "https://registry.yarnpkg.com/mpath/-/mpath-0.9.0.tgz#0c122fe107846e31fc58c75b09c35514b3871904"
   integrity sha512-ikJRQTk8hw5DEoFVxHG1Gn9T/xcjtdnOKIU1JTmGjZZlg9LST2mBLmcX3/ICIbgJydT2GOc15RnNy5mHmzfSew==
 
-mquery@6.0.0:
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/mquery/-/mquery-6.0.0.tgz#ef6d744619ff13368c1b137d09a7adc5530fce9e"
-  integrity sha512-b2KQNsmgtkscfeDgkYMcWGn9vZI9YoXh802VDEwE6qc50zxBFQ0Oo8ROkawbPAsXCY1/Z1yp0MagqsZStPWJjw==
+mquery@6.0.1:
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/mquery/-/mquery-6.0.1.tgz#4b98f9e19fc7b226c89bc06e5e11f254c16a4877"
+  integrity sha512-/Nijmq3JcpHwDM+5CwBp5yEl6fUa6jLsIhPsoQywlGXU/ZrKIvSpBzfaGnW9BLqcne/CoUwd1ch7MRqptDgFTA==
 
 ms@2.1.3, ms@^2.1.1, ms@^2.1.3:
   version "2.1.3"
@@ -8924,10 +9026,10 @@ node-gyp-build@^4.8.0, node-gyp-build@^4.8.2, node-gyp-build@^4.8.4:
   resolved "https://registry.yarnpkg.com/node-gyp-build/-/node-gyp-build-4.8.4.tgz#8a70ee85464ae52327772a90d66c6077a900cfc8"
   integrity sha512-LA4ZjwlnUblHVgq0oBF3Jl/6h/Nvs5fzBLwdEF4nuxnFdsfajde4WfxtJr3CaiH+F6ewcIB/q4jQ4UzPyid+CQ==
 
-node-html-parser@^9.0.4:
-  version "9.0.4"
-  resolved "https://registry.yarnpkg.com/node-html-parser/-/node-html-parser-9.0.4.tgz#effc99ae8aa6cff3c99f8c6fd9a0096f73b874c0"
-  integrity sha512-reUSrZkF1rO7hEYe5mJwtbVcQ6mB5QrViCZH6Wv+iz3er/PA9Q50gol15dMLQRDfdli4VzqPMPR24HNRFgVKFw==
+node-html-parser@^9.0.7:
+  version "9.0.7"
+  resolved "https://registry.yarnpkg.com/node-html-parser/-/node-html-parser-9.0.7.tgz#a3ba0212bb9f60ad98a308c0f0c81500cf2cd24c"
+  integrity sha512-0Io6nKYNN2e+QSoJFxU991Z8kX4H2Ogy3l14Ow0XxR2Wonk9l5qBonx1dYO97UyVfYJ1U9H0WHZOIZW6q5KPrA==
   dependencies:
     css-select "^5.1.0"
     entities "^8.0.0"
@@ -8942,10 +9044,10 @@ node-releases@^2.0.51:
   resolved "https://registry.yarnpkg.com/node-releases/-/node-releases-2.0.51.tgz#cdc08433577f5b32ad01694481726e22eeb54aef"
   integrity sha512-wRNIrw4DmVLKQlbgOMdkMx27Wrpzes2hh5Jtbi2bjPd+4wJstWIqP5A+lscnqbm0xxmT5Bpg8Lec5ItEBwx6BQ==
 
-nodemailer@^10.0.15:
-  version "10.0.15"
-  resolved "https://registry.yarnpkg.com/nodemailer/-/nodemailer-10.0.15.tgz#3b2403435ed21d718f79c671cf338e316d7007b8"
-  integrity sha512-EUqp5PhtcsYXs9Fq/lS7s/8zlTrnBqmzZWzFFROrNikMiz+om/YRKMwqN907t+0A1KKyT8jd39CBUbFZmaZmcA==
+nodemailer@^10.6.1:
+  version "10.6.1"
+  resolved "https://registry.yarnpkg.com/nodemailer/-/nodemailer-10.6.1.tgz#cdcfbfde7f10e113a52c79abfe1d6b53bc017ded"
+  integrity sha512-d7kfFfS/tR4Aca+SBvRaQ+MXKNv7d2JiRe5TxaRcFT/kYMh4GGPnW9aKksTIEvyEbA7d/7HYWE4YPDEHxzJj/g==
 
 normalize-path@^3.0.0, normalize-path@~3.0.0:
   version "3.0.0"
@@ -10039,10 +10141,10 @@ react-lifecycles-compat@^3.0.4:
   resolved "https://registry.yarnpkg.com/react-lifecycles-compat/-/react-lifecycles-compat-3.0.4.tgz#4f1a273afdfc8f3488a8c516bfda78f872352362"
   integrity sha512-fBASbA6LnOU9dOU2eW7aQ8xmYBSXUIWr+UmF9b1efZBazGNO+rcXT/icdKnYm2pTwcRylVUYwW7H1PHfLekVzA==
 
-react-redux@^9.1.2, react-redux@^9.3.0:
-  version "9.3.0"
-  resolved "https://registry.yarnpkg.com/react-redux/-/react-redux-9.3.0.tgz#a30113bb6d95c0a715d54dda4308d450fca6ce09"
-  integrity sha512-KQopgqFo/p/fgmAs5qz6p5RWaNAzq40WAu7fJIXnQpYxFPbJYtsJPWvGeF2rOBaY/kEuV77AVsX8TsQzKm+A/g==
+react-redux@^9.3.0, react-redux@^9.3.1:
+  version "9.3.1"
+  resolved "https://registry.yarnpkg.com/react-redux/-/react-redux-9.3.1.tgz#d51a471d02e8580838d3f38a67a9370072aefa01"
+  integrity sha512-vxMLT0lalUjbZPkoTepWyKAZbjIIFssNx/CEL9lTfwQBU6XpkGSmCNdcCIrkOBUgB68uftZMnbXVb6DwGnhRKQ==
   dependencies:
     "@types/use-sync-external-store" "^0.0.6"
     use-sync-external-store "^1.4.0"
@@ -10054,19 +10156,7 @@ react-resize-detector@^12.1.0:
   dependencies:
     es-toolkit "^1.39.6"
 
-react-syntax-highlighter@^16.0.0:
-  version "16.1.1"
-  resolved "https://registry.yarnpkg.com/react-syntax-highlighter/-/react-syntax-highlighter-16.1.1.tgz#928459855d375f5cfc8e646071e20d541cebcb52"
-  integrity sha512-PjVawBGy80C6YbC5DDZJeUjBmC7skaoEUdvfFQediQHgCL7aKyVHe57SaJGfQsloGDac+gCpTfRdtxzWWKmCXA==
-  dependencies:
-    "@babel/runtime" "^7.28.4"
-    highlight.js "^10.4.1"
-    highlightjs-vue "^1.0.0"
-    lowlight "^1.17.0"
-    prismjs "^1.30.0"
-    refractor "^5.0.0"
-
-react-syntax-highlighter@^16.1.1:
+react-syntax-highlighter@^16.0.0, react-syntax-highlighter@^16.1.1:
   version "16.1.2"
   resolved "https://registry.yarnpkg.com/react-syntax-highlighter/-/react-syntax-highlighter-16.1.2.tgz#bdec79fc3972f2f094f0a8fe596193666068aab5"
   integrity sha512-4dM0+mYtfnhgwYWAvFx56fgyjIYk2yFopfiICFvMDhRfeSGRNd+ngFALdPD9q7llyGAmiE6pzOSOwI8Lf9ca1w==
@@ -10441,10 +10531,10 @@ safe-regex-test@^1.0.3, safe-regex-test@^1.1.0:
   resolved "https://registry.yarnpkg.com/safer-buffer/-/safer-buffer-2.1.2.tgz#44fa161b0187b9549dd84bb91802f9bd8385cd6a"
   integrity sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==
 
-sass@^1.105.1:
-  version "1.105.1"
-  resolved "https://registry.yarnpkg.com/sass/-/sass-1.105.1.tgz#9ef19b947f65007ccfe0ed385cc570b858ae42e0"
-  integrity sha512-1CnAWPyrrnVQzXGB/DUep1vYCKCm1CIBr+YxjjiW6wk9qtzemnGP4qicH56T2F9S4Hjtv/Ne3jDz8JqfdDU4oA==
+sass@^1.108.2:
+  version "1.108.2"
+  resolved "https://registry.yarnpkg.com/sass/-/sass-1.108.2.tgz#ff9c74eba53c53cf30b248fd042dda543ed909f7"
+  integrity sha512-kugK8djotnG9HQRPTOf36asKYlxg8rWWsNLYHOgWDIVOiZQqlRfKBgF4XXM6kfw146kIDMvm57B4GIkvDSyTzA==
   dependencies:
     chokidar "^5.0.0"
     immutable "^5.1.5"
@@ -10642,10 +10732,10 @@ side-channel@^1.1.0:
     side-channel-map "^1.0.1"
     side-channel-weakmap "^1.0.2"
 
-sift@17.1.3:
-  version "17.1.3"
-  resolved "https://registry.yarnpkg.com/sift/-/sift-17.1.3.tgz#9d2000d4d41586880b0079b5183d839c7a142bf7"
-  integrity sha512-Rtlj66/b0ICeFzYTuNvX/EF1igRbbnGSvEyT79McoZa/DeGhMyC5pWKOEsZKnpkqtSeovd5FL/bjHWC3CIIvCQ==
+sift@17.1.4:
+  version "17.1.4"
+  resolved "https://registry.yarnpkg.com/sift/-/sift-17.1.4.tgz#636cfbc06abb549ebf0f51459071a0afb5de7630"
+  integrity sha512-/OIVvj9Ts1mFwTYzW09YODMPeIOnDoigMOvKSIN44OmaCyhuCH/05UPF45XW7Ax0snmzDzCzdlSYqvqsn8+sIg==
 
 signal-exit@^3.0.2, signal-exit@^3.0.3, signal-exit@^3.0.7:
   version "3.0.7"
@@ -11080,19 +11170,20 @@ svg-path-parser@^1.1.0:
   resolved "https://registry.yarnpkg.com/svg-path-parser/-/svg-path-parser-1.1.0.tgz#e16b4b39df0d2b0d39e8347db79fdda1453a6046"
   integrity sha512-jGCUqcQyXpfe38R7RFfhrMyfXcBmpMNJI/B+4CE9/Unkh98UporAc461GTthv+TVDuZXsBx7/WiwJb1Oh4tt4A==
 
-swagger-client@^3.38.2:
-  version "3.38.2"
-  resolved "https://registry.yarnpkg.com/swagger-client/-/swagger-client-3.38.2.tgz#58d0612f361acd4e19fea1e473d08ebeab85ee66"
-  integrity sha512-MrMYADBRg7nY5Y+CY9E76/Zm2LSghhln4wNNU6jGn3bNZ76BRQ3hQRyCHCyJK9tVgTDUmYCcYgYWrwGruL1mIw==
+swagger-client@^3.39.0:
+  version "3.39.0"
+  resolved "https://registry.yarnpkg.com/swagger-client/-/swagger-client-3.39.0.tgz#5eaada25e4502171e95b98ad3b2c32eb3a165e1e"
+  integrity sha512-EDpBphskzOCzczUrucX3/FVb7k5gch1GSzB+MTBcdGY3Zew2XKs0ryPPw1J2l1hioojwwKUZXtEg31axbnQvpQ==
   dependencies:
     "@babel/runtime-corejs3" "^7.22.15"
     "@scarf/scarf" "=1.4.0"
-    "@swagger-api/apidom-core" "1.11.6"
-    "@swagger-api/apidom-error" "1.11.6"
-    "@swagger-api/apidom-json-pointer" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-1" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-3-2" "1.11.6"
-    "@swagger-api/apidom-reference" "1.11.6"
+    "@swagger-api/apidom-core" "^1.14.0"
+    "@swagger-api/apidom-error" "^1.14.0"
+    "@swagger-api/apidom-json-pointer" "^1.14.0"
+    "@swagger-api/apidom-ns-json-schema-2020-12" "^1.14.0"
+    "@swagger-api/apidom-ns-openapi-3-1" "^1.14.0"
+    "@swagger-api/apidom-ns-openapi-3-2" "^1.14.0"
+    "@swagger-api/apidom-reference" "^1.14.0"
     "@swaggerexpert/cookie" "^2.0.2"
     deepmerge "~4.3.0"
     fast-json-patch "^3.0.0-1"
@@ -11104,27 +11195,29 @@ swagger-client@^3.38.2:
     ramda "^0.30.1"
     ramda-adjunct "^5.1.0"
   optionalDependencies:
-    "@swagger-api/apidom-ns-asyncapi-2" "1.11.6"
-    "@swagger-api/apidom-ns-asyncapi-3" "1.11.6"
-    "@swagger-api/apidom-ns-openapi-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-api-design-systems-json" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-api-design-systems-yaml" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-arazzo-json-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-arazzo-yaml-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-asyncapi-json-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-asyncapi-json-3" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-asyncapi-yaml-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-asyncapi-yaml-3" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-json" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-json-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-json-3-0" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-json-3-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-json-3-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-yaml-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-0" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-1" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-2" "1.11.6"
-    "@swagger-api/apidom-parser-adapter-yaml-1-2" "1.11.6"
+    "@swagger-api/apidom-ns-asyncapi-2" "^1.14.0"
+    "@swagger-api/apidom-ns-asyncapi-3" "^1.14.0"
+    "@swagger-api/apidom-ns-openapi-2" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-api-design-systems-json" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-api-design-systems-yaml" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-arazzo-json-1" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-arazzo-yaml-1" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-asyncapi-json-2" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-asyncapi-json-3" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-asyncapi-yaml-2" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-asyncapi-yaml-3" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-json" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-json-schema-json-2020-12" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-openapi-json-2" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-openapi-json-3-0" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-openapi-json-3-1" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-openapi-json-3-2" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-openapi-yaml-2" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-0" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-1" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-openapi-yaml-3-2" "^1.14.0"
+    "@swagger-api/apidom-parser-adapter-yaml-1-2" "^1.14.0"
 
 swagger-jsdoc@6.3.0:
   version "6.3.0"
@@ -11138,10 +11231,10 @@ swagger-jsdoc@6.3.0:
     lodash.mergewith "^4.6.2"
     yaml "2.0.0-1"
 
-swagger-ui-react@^5.33.1:
-  version "5.33.1"
-  resolved "https://registry.yarnpkg.com/swagger-ui-react/-/swagger-ui-react-5.33.1.tgz#1d195131ff2344213b17454cb5f9439500ff9ec5"
-  integrity sha512-AvfsWJrKsiSxiE/GMvya4z4RRNyHAiGM3LAezdJzPe8pY5MP6jAyCB+2/7Bq+YYd+XcnsNxt6GaottJMj5CRzA==
+swagger-ui-react@^5.36.0:
+  version "5.36.0"
+  resolved "https://registry.yarnpkg.com/swagger-ui-react/-/swagger-ui-react-5.36.0.tgz#659c25651bc313621a93527fcf8a17990903eb20"
+  integrity sha512-JNfF4cShc8m7z6SMGjlgGN3vKQGBsx8ly6l79KugDdVdd60X96rWEZFsv1By9BA4IOMMkGwb0gHi8Ox2pRgTTQ==
   dependencies:
     "@babel/runtime-corejs3" "^7.27.1"
     "@scarf/scarf" "=1.4.0"
@@ -11151,7 +11244,7 @@ swagger-ui-react@^5.33.1:
     classnames "^2.5.1"
     css.escape "1.5.1"
     deep-extend "0.6.0"
-    dompurify "^3.4.13"
+    dompurify "^3.4.17"
     ieee754 "^1.2.1"
     immutable "^5.1.9"
     js-file-download "^0.4.12"
@@ -11172,7 +11265,7 @@ swagger-ui-react@^5.33.1:
     reselect "^5.1.1"
     serialize-error "^8.1.0"
     sha.js "^2.4.12"
-    swagger-client "^3.38.2"
+    swagger-client "^3.39.0"
     url-parse "^1.5.10"
     xml "=1.0.1"
     xml-but-prettier "^1.0.1"
@@ -11383,10 +11476,10 @@ tr46@^3.0.0:
   dependencies:
     punycode "^2.1.1"
 
-tr46@^5.1.0:
-  version "5.1.1"
-  resolved "https://registry.yarnpkg.com/tr46/-/tr46-5.1.1.tgz#96ae867cddb8fdb64a49cc3059a8d428bcf238ca"
-  integrity sha512-hdF5ZgjTqgAntKkklYw0R03MG2x/bSzTtkxmIRw/sTNV8YXsCJ1tfLAX23lhxhHJlEf3CRCOCGGWw3vI3GaSPw==
+tr46@^6.0.0:
+  version "6.0.0"
+  resolved "https://registry.yarnpkg.com/tr46/-/tr46-6.0.0.tgz#f5a1ae546a0adb32a277a2278d0d17fa2f9093e6"
+  integrity sha512-bLVMLPtstlZ4iMQHpFHTR7GAGj2jxi8Dg0s2h2MafAE4uSWF98FC/3MomU51iQAMf8/qDUbKWf5GxuvvVcXEhw==
   dependencies:
     punycode "^2.3.1"
 
@@ -11871,6 +11964,11 @@ webidl-conversions@^7.0.0:
   resolved "https://registry.yarnpkg.com/webidl-conversions/-/webidl-conversions-7.0.0.tgz#256b4e1882be7debbf01d05f0aa2039778ea080a"
   integrity sha512-VwddBukDzu71offAQR975unBIGqfKZpM+8ZX6ySk8nYhVoo5CYaZyzt3YBvYtRtO+aoGlqxPg/B87NGVZ/fu6g==
 
+webidl-conversions@^8.0.0:
+  version "8.0.1"
+  resolved "https://registry.yarnpkg.com/webidl-conversions/-/webidl-conversions-8.0.1.tgz#0657e571fe6f06fcb15ca50ed1fdbcb495cd1686"
+  integrity sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==
+
 webpack-sources@^1.4.3:
   version "1.4.3"
   resolved "https://registry.yarnpkg.com/webpack-sources/-/webpack-sources-1.4.3.tgz#eedd8ec0b928fbf1cbfe994e22d2d890f330a933"
@@ -11904,13 +12002,13 @@ whatwg-url@^11.0.0:
     tr46 "^3.0.0"
     webidl-conversions "^7.0.0"
 
-whatwg-url@^14.1.0:
-  version "14.2.0"
-  resolved "https://registry.yarnpkg.com/whatwg-url/-/whatwg-url-14.2.0.tgz#4ee02d5d725155dae004f6ae95c73e7ef5d95663"
-  integrity sha512-De72GdQZzNTUBBChsXueQUnPKDkg/5A5zp7pFDuQAj5UFoENpiACU0wlCvzpAGnTkj++ihpKwKyYewn/XNUbKw==
+whatwg-url@^15.0.1:
+  version "15.1.0"
+  resolved "https://registry.yarnpkg.com/whatwg-url/-/whatwg-url-15.1.0.tgz#5c433439b9a5789eeb3806bbd0da89a8bd40b8d7"
+  integrity sha512-2ytDk0kiEj/yu90JOAp44PVPUkO9+jVhyf+SybKlRHSDlvOOZhdPIrr7xTH64l4WixO2cP+wQIcgujkGBPPz6g==
   dependencies:
-    tr46 "^5.1.0"
-    webidl-conversions "^7.0.0"
+    tr46 "^6.0.0"
+    webidl-conversions "^8.0.0"
 
 whatwg-url@^5.0.0:
   version "5.0.0"
@@ -12400,7 +12498,7 @@ zod@3.23.8:
   resolved "https://registry.yarnpkg.com/zod/-/zod-3.23.8.tgz#e37b957b5d52079769fb8097099b592f0ef4067d"
   integrity sha512-XBx9AXhXktjUqnepgTiE5flcKIYWi/rme0Eaj+5Y0lftuGBq+jyRu/md4WnuxqgP1ubdpNCsYEYPxrzVHD8d6g==
 
-zod@^4.6.5:
-  version "4.6.5"
-  resolved "https://registry.yarnpkg.com/zod/-/zod-4.6.5.tgz#e3af3edbdc260239c52f73caad05dbbffe6e82cd"
-  integrity sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==
+zod@^4.6.7:
+  version "4.6.7"
+  resolved "https://registry.yarnpkg.com/zod/-/zod-4.6.7.tgz#e806cf64a7f4e37635ce9f2f52c04c3766f75e5b"
+  integrity sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==
