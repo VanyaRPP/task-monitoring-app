@@ -238,6 +238,19 @@ describe('CompaniesTable debtor badge', () => {
     expect(screen.queryByText('Переплата компанії')).not.toBeInTheDocument()
   })
 
+  test('does not borrow the debt of a same-named company', () => {
+    ;(useGetDebtorsQuery as jest.Mock).mockReturnValue({
+      data: {
+        companies: [
+          { companyId: 'other', companyName: 'Company A', totalDebt: 1500 },
+        ],
+      },
+    })
+    render(<CompaniesTable {...mockProps} />)
+
+    expect(document.querySelector('.ant-badge')).not.toBeInTheDocument()
+  })
+
   test('does not render a badge for a company without a debt record', () => {
     ;(useGetDebtorsQuery as jest.Mock).mockReturnValue({
       data: { companies: [] },

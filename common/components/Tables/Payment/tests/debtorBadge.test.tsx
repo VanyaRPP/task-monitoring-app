@@ -133,9 +133,15 @@ describe('payments company column debtor badge', () => {
       isUser: true,
     })
 
-    expect(badgeCount()).toBe(
-      `${(totalDebt as number) < 0 ? '-' : ''}1500.00`
-    )
+    expect(badgeCount()).toBe(`${(totalDebt as number) < 0 ? '-' : ''}1500.00`)
+  })
+
+  it('does not borrow the debt of a same-named company', () => {
+    renderCompanyCell({
+      debtorCompanies: [{ ...makeDebtor(1500), companyId: 'company2' }],
+    })
+
+    expect(document.querySelector('.ant-badge-count')).toBeNull()
   })
 
   it('renders no badge when the company has no debt record', () => {
