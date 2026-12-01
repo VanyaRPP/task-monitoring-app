@@ -12,18 +12,21 @@ import {
  * invoice date = today (October). The edit-mode preview shows "October 2026",
  * the saved invoice shows "September 2026".
  *
- * Two render paths feed the templates different shapes of `monthService`:
- * - view mode (`paymentData`): saved payment, `monthService` populated
- *   as `{ _id, date }`;
- * - create/edit preview (`currPayment` from AddPaymentModal.handleOk): form
- *   values, `monthService` is a bare id string (or a `month-YYYY-MM`
- *   placeholder), so the templates cannot read the picked month from it.
+ * Two render paths feed the templates, both with `monthService` as
+ * `{ _id, date }`:
+ * - view mode (`paymentData`): saved payment, populated by the API;
+ * - create/edit preview (`currPayment`): built by AddPaymentModal.handleOk
+ *   from the form values, where `monthService` is only an id or a placeholder.
  */
 
 jest.mock('./style.module.scss', () => ({}))
 jest.mock('./templates/style.module.scss', () => ({}))
 
 let template = 'official'
+
+jest.mock('@common/api/domainApi/domain.api', () => ({
+  useGetDomainsQuery: () => ({ data: undefined }),
+}))
 
 jest.mock('@components/AddPaymentModal', () => ({
   usePaymentContext: () => ({
@@ -76,7 +79,7 @@ jest.mock('next/dynamic', () => (importFn: () => Promise<any>) => {
   })
   const DynamicComponent = (props: any) => {
     if (!Component) return null
-    return require('react').createElement(Component, props)
+    return jest.requireActual('react').createElement(Component, props)
   }
   return DynamicComponent
 })
@@ -113,7 +116,7 @@ const formPreviewPayment = (overrides: Record<string, unknown> = {}) => ({
   invoiceCreationDate: dayjs('2026-10-13T09:00:00.000Z'),
   monthService: buildPreviewMonthService({
     monthServiceId: SEPTEMBER_SERVICE_ID,
-    service: { date: '2026-09-01T00:00:00.000Z' },
+    service: { _id: SEPTEMBER_SERVICE_ID, date: '2026-09-01T00:00:00.000Z' },
   }),
   ...overrides,
 })
@@ -249,6 +252,33 @@ describe('Olimp template — "Примітка" service month', () => {
 
     expect(getNote()).not.toHaveTextContent(/(December|грудень) 2026/i)
     expect(getNote()).toHaveTextContent(SEPTEMBER)
+  })
+})
+
+describe('Olimp template — service month without a date', () => {
+  beforeEach(() => {
+    template = 'olimp'
+    jest.useFakeTimers({
+      now: new Date('2026-12-05T12:00:00.000Z'),
+      doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
+    })
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it('falls back to the invoice date month, not the current month', async () => {
+    render(
+      <GroupedReceiptForm
+        currPayment={
+          formPreviewPayment({ monthService: SEPTEMBER_SERVICE_ID }) as any
+        }
+        paymentActions={{ preview: false, edit: true }}
+      />
+    )
+    await screen.findByText(/Примітка:|Note:/)
+
+    expect(screen.getByText(/Примітка:|Note:/)).toHaveTextContent(OCTOBER)
   })
 })
 

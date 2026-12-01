@@ -1,7 +1,6 @@
 import { IPaymentField } from '@common/api/paymentApi/payment.api.types'
 import { useGetCustomServicesByDomainQuery } from '@common/api/customServicesApi/customServices.api'
 import { useCreateCustomServiceMutation } from '@common/api/customServicesApi/customServices.api'
-import { buildPreviewMonthService } from '../Forms/AddPaymentForm/month-service-placeholder'
 import {
   useAddDomainMutation,
   useGetDomainByPkQuery,
@@ -32,6 +31,9 @@ import { IRealestate } from '@common/api/realestateApi/realestate.api.types'
 import { IService } from '@common/api/serviceApi/service.api.types'
 import PriceList from '@common/components/Forms/AddPaymentForm/PriceList'
 import { useResolveMonthServiceId } from '@common/components/Forms/AddPaymentForm/useResolveMonthServiceId'
+import { buildPreviewMonthService } from '@common/components/Forms/AddPaymentForm/month-service-placeholder'
+import { serviceApi } from '@common/api/serviceApi/service.api'
+import { useAppDispatch } from '@modules/store/hooks'
 import Modal from '@components/UI/ModalWindow'
 import { usePaymentFormData } from '@modules/hooks/usePaymentData'
 import { Operations, Currency, ServiceType } from '@utils/constants'
@@ -337,6 +339,7 @@ const AddPaymentModal: FC<Props> = ({
     { skip: edit || preview }
   )
 
+  const dispatch = useAppDispatch()
   const resolveMonthServiceId = useResolveMonthServiceId()
   const { data: customDomainServices } = useGetCustomServicesByDomainQuery(
     { domainId },
@@ -515,6 +518,42 @@ const AddPaymentModal: FC<Props> = ({
     [resolveMonthServiceId, form]
   )
 
+  /**
+   * The preview templates read `monthService.date`, so they need `{ _id, date }`
+   * rather than a bare id. `service` may still belong to the previously selected
+   * month (RTK Query keeps the last result while the next one loads), in which
+   * case the picked one is fetched. Returns null if that request fails.
+   */
+  const preparePreviewMonthService = async (
+    monthServiceId: string,
+    rawMonthService: string
+  ) => {
+    const known = buildPreviewMonthService({
+      monthServiceId,
+      service,
+      placeholder: rawMonthService,
+    })
+    if (known) return known
+
+    try {
+      const { data } = await dispatch(
+        serviceApi.endpoints.getAllServices.initiate(
+          { serviceId: monthServiceId, limit: 1 },
+          { subscribe: false }
+        )
+      ).unwrap()
+
+      return (
+        buildPreviewMonthService({ monthServiceId, service: data?.[0] }) ??
+        monthServiceId
+      )
+    } catch (e) {
+      console.error('preview month service request failed', e)
+      message.error('Не вдалося підготувати місяць послуг')
+      return null
+    }
+  }
+
   const saveAdHocCustomServices = useCallback(
     async (invoices: any[], currentDomainId: string) => {
       if (!currentDomainId) return
@@ -573,16 +612,20 @@ const AddPaymentModal: FC<Props> = ({
         return
       }
     }
+
+    const monthService = await preparePreviewMonthService(
+      monthServiceId,
+      rawMonthService
+    )
+    if (monthService === null) {
+      setSaved(false)
+      setChanged(true)
+      return
+    }
+
     setCurrPayment({
       ...values,
-      // The preview templates read monthService.date, so pass { _id, date }
-      // instead of a bare id/placeholder.
-      monthService:
-        buildPreviewMonthService({
-          monthServiceId,
-          service,
-          placeholder: rawMonthService,
-        }) ?? monthServiceId,
+      monthService,
       provider,
       reciever,
     })

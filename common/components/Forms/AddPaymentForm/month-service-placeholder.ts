@@ -21,6 +21,7 @@ export function parseMonthServicePlaceholder(value: string): Dayjs {
     'month'
   )
 }
+
 export type PreviewMonthService = {
   _id: string
   date: string | Date
@@ -30,6 +31,9 @@ export type PreviewMonthService = {
  * Builds monthService for the invoice preview (currPayment).
  * The preview needs { _id, date }, not just an id, because templates
  * read monthService.date to show the service month.
+ *
+ * The placeholder is the month the user picked, so it wins over `service`,
+ * which is trusted only when it is the service with `monthServiceId`.
  */
 export function buildPreviewMonthService({
   monthServiceId,
@@ -37,18 +41,18 @@ export function buildPreviewMonthService({
   placeholder,
 }: {
   monthServiceId?: string
-  service?: { date?: string | Date } | null
+  service?: { _id?: string; date?: string | Date } | null
   placeholder?: string
 }): PreviewMonthService | undefined {
-  if (monthServiceId && service?.date) {
-    return { _id: monthServiceId, date: service.date }
-  }
-
   if (isMonthServicePlaceholder(placeholder)) {
     return {
       _id: monthServiceId ?? placeholder,
       date: parseMonthServicePlaceholder(placeholder).toISOString(),
     }
+  }
+
+  if (monthServiceId && service?._id === monthServiceId && service.date) {
+    return { _id: monthServiceId, date: service.date }
   }
 
   return undefined
