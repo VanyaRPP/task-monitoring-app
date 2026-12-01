@@ -127,10 +127,18 @@ describe('payments company column debtor badge', () => {
   it.each([
     ['positive', 1500],
     ['negative', -1500],
-  ])('hides a %s debt from regular users', (_name, totalDebt) => {
+  ])('shows a %s debt to regular users', (_name, totalDebt) => {
     renderCompanyCell({
       debtorCompanies: [makeDebtor(totalDebt as number)],
       isUser: true,
+    })
+
+    expect(badgeCount()).toBe(`${(totalDebt as number) < 0 ? '-' : ''}1500.00`)
+  })
+
+  it('does not borrow the debt of a same-named company', () => {
+    renderCompanyCell({
+      debtorCompanies: [{ ...makeDebtor(1500), companyId: 'company2' }],
     })
 
     expect(document.querySelector('.ant-badge-count')).toBeNull()

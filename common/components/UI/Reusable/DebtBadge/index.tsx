@@ -7,6 +7,7 @@ import {
   getDebtorTooltipColor,
   getDebtSide,
 } from '@utils/helpers'
+import s from './style.module.scss'
 
 const INFLATION_METHOD_LABEL = {
   balance: 'за залишком',
@@ -17,9 +18,8 @@ export interface DebtBadgeProps {
   companyName: string
   totalDebt: number
   inflation?: IDebtorInflation | null
-  /** Якщо передано, бадж обгортає children (сторінка компанії). Інакше малюється самостійний бадж. */
+  /** Якщо передано, бадж малюється над children у правому верхньому куті (сторінка компанії). Інакше малюється самостійний бадж. */
   children?: React.ReactNode
-  offset?: [number, number]
 }
 
 const DebtBadge: React.FC<DebtBadgeProps> = ({
@@ -27,7 +27,6 @@ const DebtBadge: React.FC<DebtBadgeProps> = ({
   totalDebt,
   inflation,
   children,
-  offset,
 }) => {
   const side = getDebtSide(totalDebt)
 
@@ -58,19 +57,27 @@ const DebtBadge: React.FC<DebtBadgeProps> = ({
     </div>
   )
 
+  const badge = (
+    <Badge
+      count={formatSignedDebt(totalDebt)}
+      title=""
+      color={getDebtorTooltipColor({ totalDebt })}
+      overflowCount={Infinity}
+      style={{ cursor: 'pointer' }}
+      size="small"
+    />
+  )
+
   return (
     <Tooltip title={tooltipContent} placement="top">
-      <Badge
-        count={formatSignedDebt(totalDebt)}
-        title=""
-        color={getDebtorTooltipColor({ totalDebt })}
-        overflowCount={Infinity}
-        style={{ cursor: 'pointer' }}
-        size="small"
-        offset={offset}
-      >
-        {children}
-      </Badge>
+      {children ? (
+        <div className={s.cell}>
+          <div className={s.badge}>{badge}</div>
+          {children}
+        </div>
+      ) : (
+        badge
+      )}
     </Tooltip>
   )
 }
