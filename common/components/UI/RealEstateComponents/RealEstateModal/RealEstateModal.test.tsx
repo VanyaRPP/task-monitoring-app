@@ -1,5 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import RealEstateModal from './index'
+import userEvent from '@testing-library/user-event'
+import { Form, Input } from 'antd'
 
 const editRealEstateMock = jest.fn().mockResolvedValue({ data: {} })
 const addRealEstateMock = jest.fn().mockResolvedValue({ data: {} })
@@ -26,11 +28,23 @@ jest.mock('../../ModalWindow', () => ({
 }))
 
 let capturedForm: any = null
+let registerFormFields = false
 jest.mock('./RealEstateForm', () => ({
   __esModule: true,
   default: ({ form }: any) => {
     capturedForm = form
-    return <div data-testid="real-estate-form" />
+    if (!registerFormFields) return <div data-testid="real-estate-form" />
+    return (
+      <Form form={form}>
+        {['domain', 'street', 'companyName', 'description', 'totalArea'].map(
+          (name) => (
+            <Form.Item key={name} name={name}>
+              <Input />
+            </Form.Item>
+          )
+        )}
+      </Form>
+    )
   },
 }))
 
@@ -47,6 +61,31 @@ const companyB = {
   street: { _id: 'streetB' },
   companyName: 'Компанія Б',
 } as any
+
+const companyC = {
+  _id: 'c1',
+  domain: { _id: 'd1' },
+  street: { _id: 'streetA' },
+  companyName: 'Компанія А',
+  description: 'опис',
+  totalArea: 42,
+} as any
+
+const renderEdit = (currentRealEstate = companyC) =>
+  render(
+    <RealEstateModal
+      chosenRealEstate={null}
+      closeModal={jest.fn()}
+      currentRealEstate={currentRealEstate}
+      editable
+    />
+  )
+
+const save = async () => {
+  await userEvent.click(screen.getByRole('button', { name: 'Зберегти' }))
+  await waitFor(() => expect(editRealEstateMock).toHaveBeenCalled())
+  return editRealEstateMock.mock.lastCall[0]
+}
 
 describe('RealEstateModal — стан форми редагування', () => {
   afterEach(() => {
@@ -156,5 +195,91 @@ describe('RealEstateModal — стан форми редагування', () =>
     )
 
     expect(capturedForm.getFieldValue('domain')).toBe('d1')
+  })
+})
+
+const setFormValues = (values: Record<string, any>) =>
+  act(() => {
+    capturedForm.setFieldsValue(values)
+  })
+
+describe('RealEstateModal — Company Street', () => {
+  beforeEach(() => {
+    registerFormFields = true
+  })
+
+  afterEach(() => {
+    jest.clearAllMocks()
+    capturedForm = null
+    registerFormFields = false
+  })
+
+  it('After the street is cleaned, the company is left without a street (street: null)', async () => {
+    renderEdit()
+    expect(capturedForm.getFieldValue('street')).toBe('streetA')
+
+    setFormValues({ street: undefined })
+    const payload = await save()
+
+    expect(payload.street).toBeNull()
+  })
+
+  it('After cleaning the street, other company data remains unchanged', async () => {
+    renderEdit()
+
+    setFormValues({ street: undefined })
+    const payload = await save()
+
+    expect(payload).toMatchObject({
+      _id: 'c1',
+      domain: 'd1',
+      companyName: 'Компанія А',
+      description: 'опис',
+    })
+  })
+
+  it(' saves the updated street', async () => {
+    renderEdit()
+
+    setFormValues({ street: 'streetB' })
+    const payload = await save()
+
+    expect(payload.street).toBe('streetB')
+  })
+
+  it(" adds a street to a company that doesn't have one", async () => {
+    renderEdit({ ...companyC, street: null })
+
+    setFormValues({ street: 'streetB' })
+    const payload = await save()
+
+    expect(payload.street).toBe('streetB')
+  })
+
+  it('After reopening a company without a street, the street field is empty', () => {
+    renderEdit({ ...companyC, street: null })
+
+    expect(capturedForm.getFieldValue('street')).toBeUndefined()
+    expect(capturedForm.getFieldValue('companyName')).toBe('Компанія А')
+  })
+
+  it('creates a company without a street', async () => {
+    render(
+      <RealEstateModal
+        chosenRealEstate={{ domain: 'd1' }}
+        closeModal={jest.fn()}
+        editable
+      />
+    )
+    setFormValues({ companyName: 'Нова', street: undefined })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Зберегти' }))
+    await waitFor(() => expect(addRealEstateMock).toHaveBeenCalled())
+
+    expect(addRealEstateMock.mock.lastCall[0]).toMatchObject({
+      domain: 'd1',
+      companyName: 'Нова',
+      street: null,
+    })
   })
 })

@@ -8,6 +8,25 @@ import {
   IGetRealestateResponse,
   IRealestate,
 } from './realestate.api.types'
+import { filterApi } from '@common/api/filterApi/filter.api'
+
+const invalidateFiltersOnSuccess = async (
+  _arg: unknown,
+  {
+    dispatch,
+    queryFulfilled,
+  }: {
+    dispatch: (action: any) => any
+    queryFulfilled: Promise<unknown>
+  }
+): Promise<void> => {
+  try {
+    await queryFulfilled
+    dispatch(filterApi.util.invalidateTags(['Filter']))
+  } catch {
+    // mutation failed; nothing to invalidate
+  }
+}
 
 export const realestateApi = createApi({
   reducerPath: 'realestateApi',
@@ -69,6 +88,7 @@ export const realestateApi = createApi({
         }
       },
       invalidatesTags: (response) => (response ? ['RealEstate'] : []),
+      onQueryStarted: invalidateFiltersOnSuccess,
     }),
     deleteRealEstate: builder.mutation<
       IDeleteRealestateResponse,
@@ -81,6 +101,7 @@ export const realestateApi = createApi({
         }
       },
       invalidatesTags: (response) => (response ? ['RealEstate'] : []),
+      onQueryStarted: invalidateFiltersOnSuccess,
     }),
     editRealEstate: builder.mutation<
       IExtendedRealestate,
@@ -95,6 +116,7 @@ export const realestateApi = createApi({
         }
       },
       invalidatesTags: (response) => (response ? ['RealEstate'] : []),
+      onQueryStarted: invalidateFiltersOnSuccess,
     }),
     updateArchivedItem: builder.mutation<
       IExtendedArchive,
