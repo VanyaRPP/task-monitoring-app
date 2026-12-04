@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render, waitFor } from '@testing-library/react'
 import { Form, FormInstance, Input } from 'antd'
 import AddressesSelect from './AddressesSelect'
 
@@ -86,5 +86,53 @@ describe('AddressesSelect — редагування компанії не зм�
     render(<Wrapper edit={false} />)
 
     expect(capturedForm?.getFieldValue('street')).toBe('streetB')
+  })
+})
+
+const OptionalStreetWrapper = ({
+  edit,
+  initialStreet,
+}: {
+  edit?: boolean
+  initialStreet?: string
+}) => {
+  const [form] = Form.useForm()
+  capturedForm = form
+  return (
+    <Form form={form} initialValues={{ domain: 'd1', street: initialStreet }}>
+      <Form.Item name="domain" hidden>
+        <Input />
+      </Form.Item>
+      <AddressesSelect form={form} edit={edit} required={false} />
+    </Form>
+  )
+}
+
+describe('AddressesSelect — Optional company street address in edit mode', () => {
+  afterEach(() => {
+    capturedForm = null
+  })
+
+  it('clearing with the cross keeps the field empty, rather than populating it with the first address', async () => {
+    render(<OptionalStreetWrapper edit initialStreet="streetV" />)
+    expect(capturedForm?.getFieldValue('street')).toBe('streetV')
+
+    const clear = document.querySelector('.ant-select-clear')
+    if (!clear) throw new Error('Кнопка очищення не відрендерилась')
+    fireEvent.mouseDown(clear)
+    fireEvent.click(clear)
+
+    await waitFor(() =>
+      expect(capturedForm?.getFieldValue('street')).toBeUndefined()
+    )
+    expect(
+      document.querySelector('.ant-select-selection-item')
+    ).not.toBeInTheDocument()
+  })
+
+  it('company without a street opens with an empty field', () => {
+    render(<OptionalStreetWrapper edit />)
+
+    expect(capturedForm?.getFieldValue('street')).toBeUndefined()
   })
 })

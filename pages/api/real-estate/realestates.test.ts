@@ -645,3 +645,39 @@ describe('RealEstate API - POST (optional description)', () => {
     expect(res.status).toHaveBeenCalledWith(400)
   })
 })
+
+describe('RealEstate API - POST (optional street)', () => {
+  const post = async (body: Record<string, unknown>) => {
+    const mockReq = { method: 'POST', query: {}, body } as any
+    const mockRes = {
+      status: jest.fn(() => mockRes),
+      json: jest.fn(),
+    } as any
+    await handler(mockReq, mockRes)
+    return mockRes
+  }
+
+  it.each([
+    ['omitted', {}],
+    ['null', { street: null }],
+  ])('creates a company when street is %s', async (_, extra) => {
+    await mockLoginAs(users.globalAdmin)
+
+    const res = await post({
+      domain: domains[0]._id,
+      companyName: 'ТОВ Без вулиці',
+      totalArea: 42,
+      ...extra,
+    })
+
+    expect(res.status).toHaveBeenCalledWith(200)
+    const stored = await RealEstate.findById(
+      res.json.mock.lastCall[0].data._id
+    ).lean()
+    expect(stored?.street ?? null).toBeNull()
+    expect(stored).toMatchObject({
+      companyName: 'ТОВ Без вулиці',
+      totalArea: 42,
+    })
+  })
+})

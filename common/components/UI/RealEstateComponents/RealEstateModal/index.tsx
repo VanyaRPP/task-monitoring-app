@@ -114,7 +114,7 @@ const RealEstateModal: FC<Props> = ({
       domain: currentRealEstate
         ? getEntityId(currentRealEstate?.domain)
         : chosenRealEstate?.domain || currentDomainId,
-      street: getEntityId(source?.street),
+      street: getEntityId(source?.street) || undefined,
       companyName: source?.companyName || '',
       description: source?.description || '',
       adminEmails: source?.adminEmails || [],
@@ -175,10 +175,7 @@ const RealEstateModal: FC<Props> = ({
 
     const realEstateData = {
       domain: getEntityId(formData.domain),
-      street:
-        getEntityId(formData.street) ||
-        getEntityId(currentRealEstate?.street) ||
-        undefined,
+      street: getEntityId(formData.street) || null,
       companyName: formData.companyName,
       // Always send the key: an omitted field would keep the old value on PATCH.
       description: formData.description ?? '',

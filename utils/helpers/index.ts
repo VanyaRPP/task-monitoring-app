@@ -425,30 +425,28 @@ export async function getDistinctCompanyAndDomain({
     archived = null,
   },
 }) {
-  const domainsPipeline = getDomainsPipeline(
-    isGlobalAdmin,
-    user.email,
-    filteredCompanys,
-    filteredStreets
+  const visibleDomains = await model.aggregate(
+    getDomainsPipeline(
+      isGlobalAdmin,
+      user.email,
+      filteredCompanys,
+      filteredStreets,
+      true
+    )
   )
-  const streetsPipeline = getStreetsPipeline(isGlobalAdmin, user.email)
-
-  const distinctDomains = await model.aggregate(domainsPipeline)
-  const distinctStreets = await model.aggregate(streetsPipeline)
+  const distinctDomains = visibleDomains.filter(
+    (domain) => domain.domainDetails?.archived !== true
+  )
 
   const distinctedDomainsIds =
     filteredDomains === null
-      ? distinctDomains.map((domain) => domain._id)
+      ? visibleDomains.map((domain) => domain._id)
       : filteredDomains
-  const distinctedStreetsIds =
-    filteredStreets === null
-      ? distinctStreets.map((street) => street.streetData._id)
-      : filteredStreets
 
   const realEstatesPipeline = getRealEstatesPipeline({
     isGlobalAdmin,
     distinctedDomainsIds,
-    distinctedStreetsIds,
+    distinctedStreetsIds: filteredStreets,
     group: companyGroup,
     archived,
   })
