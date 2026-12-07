@@ -107,6 +107,8 @@ export interface PaymentCardHeaderProps {
   onBulkDuplicate?: (payments: IExtendedPayment[]) => void
   onRefresh?: () => void | Promise<unknown>
   isRefreshing?: boolean
+  groupByMonth?: boolean
+  onGroupByMonthChange?: (value: boolean) => void
 }
 
 const PaymentCardHeader: React.FC<PaymentCardHeaderProps> = ({
@@ -136,6 +138,8 @@ const PaymentCardHeader: React.FC<PaymentCardHeaderProps> = ({
   onBulkDuplicate,
   onRefresh,
   isRefreshing,
+  groupByMonth,
+  onGroupByMonthChange,
 }) => {
   const router = useRouter()
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -348,6 +352,8 @@ const PaymentCardHeader: React.FC<PaymentCardHeaderProps> = ({
             realEstatesFilter={realEstatesFilter}
             isAdmin={false}
             customServices={customServiceOptions}
+            groupByMonth={groupByMonth}
+            onGroupByMonthChange={onGroupByMonthChange}
           />
         </div>
         {preview && currentPayment && (
@@ -519,6 +525,8 @@ const PaymentCardHeader: React.FC<PaymentCardHeaderProps> = ({
             allowedServices={allowedServices}
             disabledBuiltInTypes={disabledBuiltInTypes}
             customServices={customServiceOptions}
+            groupByMonth={groupByMonth}
+            onGroupByMonthChange={onGroupByMonthChange}
           />
         </div>
         <div style={{ marginLeft: 12 }}>

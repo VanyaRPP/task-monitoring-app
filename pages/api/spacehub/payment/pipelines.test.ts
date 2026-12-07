@@ -5,38 +5,21 @@ const stageOf = (pipeline: any[], name: string) =>
   pipeline.find((stage) => name in stage)?.[name]
 
 describe('getPaymentsOrderPipeline', () => {
-  it('buckets by the calendar day in the business timezone', () => {
+  it('buckets by the calendar day in the business timezone, ignoring the time', () => {
     const pipeline = getPaymentsOrderPipeline({})
 
-    expect(stageOf(pipeline, '$addFields')).toEqual({
-      invoiceCreationDay: {
-        $dateTrunc: {
-          date: '$invoiceCreationDate',
-          unit: 'day',
-          timezone: PAYMENTS_TIMEZONE,
-        },
+    expect(stageOf(pipeline, '$addFields').invoiceCreationDay).toEqual({
+      $dateTrunc: {
+        date: '$invoiceCreationDate',
+        unit: 'day',
+        timezone: PAYMENTS_TIMEZONE,
       },
     })
   })
 
-  it('tracks the newest entry of each company within a day', () => {
-    expect(stageOf(getPaymentsOrderPipeline({}), '$setWindowFields')).toEqual({
-      partitionBy: { day: '$invoiceCreationDay', company: '$company' },
-      output: { companyDayLatest: { $max: '$invoiceCreationDate' } },
-    })
-  })
-
-  it('sorts by day, then company group, then type, so a credit sits right above its debit', () => {
+  it('sorts by the creation day first by default, then company group, then type', () => {
     const sort = stageOf(getPaymentsOrderPipeline({}), '$sort')
 
-    expect(Object.keys(sort)).toEqual([
-      'invoiceCreationDay',
-      'companyDayLatest',
-      'company',
-      'type',
-      'invoiceCreationDate',
-      '_id',
-    ])
     expect(sort).toEqual({
       invoiceCreationDay: SortOrder.DESC,
       companyDayLatest: SortOrder.DESC,
@@ -44,6 +27,74 @@ describe('getPaymentsOrderPipeline', () => {
       type: SortOrder.ASC,
       invoiceCreationDate: SortOrder.DESC,
       _id: SortOrder.ASC,
+    })
+    expect(Object.keys(sort)[0]).toBe('invoiceCreationDay')
+  })
+
+  it('does not group by month unless asked - no service lookup, no month field', () => {
+    const pipeline = getPaymentsOrderPipeline({})
+
+    expect(stageOf(pipeline, '$lookup')).toBeUndefined()
+    expect(stageOf(pipeline, '$addFields').invoiceMonth).toBeUndefined()
+    expect(stageOf(pipeline, '$setWindowFields')).toEqual({
+      partitionBy: { day: '$invoiceCreationDay', company: '$company' },
+      output: { companyDayLatest: { $max: '$invoiceCreationDate' } },
+    })
+  })
+
+  describe('with groupByMonth', () => {
+    const grouped = () => getPaymentsOrderPipeline({}, { groupByMonth: true })
+
+    it('buckets by the month of the month service, falling back to the invoice date', () => {
+      expect(stageOf(grouped(), '$addFields').invoiceMonth).toEqual({
+        $dateTrunc: {
+          date: {
+            $ifNull: [
+              { $first: '$monthServiceDoc.date' },
+              '$invoiceCreationDate',
+            ],
+          },
+          unit: 'month',
+          timezone: PAYMENTS_TIMEZONE,
+        },
+      })
+    })
+
+    it('looks the month service up whether its id is a string or an ObjectId', () => {
+      const lookup = stageOf(grouped(), '$lookup')
+
+      expect(lookup.from).toBe('services')
+      expect(lookup.let).toEqual({ monthServiceId: '$monthService' })
+      expect(lookup.pipeline[0].$match.$expr.$eq[1]).toEqual({
+        $convert: {
+          input: '$$monthServiceId',
+          to: 'objectId',
+          onError: null,
+          onNull: null,
+        },
+      })
+      expect(lookup.as).toBe('monthServiceDoc')
+    })
+
+    it('tracks the newest entry of each company within a day of a month', () => {
+      expect(stageOf(grouped(), '$setWindowFields').partitionBy).toEqual({
+        month: '$invoiceMonth',
+        day: '$invoiceCreationDay',
+        company: '$company',
+      })
+    })
+
+    it('puts the month before the day, keeping the rest of the order', () => {
+      expect(Object.keys(stageOf(grouped(), '$sort'))).toEqual([
+        'invoiceMonth',
+        'invoiceCreationDay',
+        'companyDayLatest',
+        'company',
+        'type',
+        'invoiceCreationDate',
+        '_id',
+      ])
+      expect(stageOf(grouped(), '$sort').invoiceMonth).toBe(SortOrder.DESC)
     })
   })
 

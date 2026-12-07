@@ -62,7 +62,10 @@ import {
   setSelectedColumns,
   setPaymentsDeleteItems,
   setSelectedPayments,
+  setGroupByMonth,
+  restoreGroupByMonth,
 } from '@modules/store/paymentsSlice'
+import { readGroupByMonth, saveGroupByMonth } from '@utils/paymentsGroupByMonth'
 import { RootState } from '@modules/store/store'
 import { resolvePaymentDateFilterQuery, getTypeOperation } from '@utils/helpers'
 import { PaymentDeleteItem } from '@components/Tables/Payment/Header'
@@ -98,10 +101,22 @@ const PaymentsBlock: React.FC<PaymentsBlockProps> = ({ sepDomainID }) => {
     selectedColumns,
     paymentsDeleteItems,
     selectedPayments,
+    groupByMonth,
     currentPage: rawCurrentPage,
     pageSize: rawPageSize,
   } = useSelector((s: RootState) => s.payments)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+  // localStorage exists only in the browser, so the saved "За місяцем" choice
+  // is restored after mount; the list waits for it to avoid a second fetch.
+  const [isGroupByMonthRestored, setIsGroupByMonthRestored] = useState(false)
+  useEffect(() => {
+    dispatch(restoreGroupByMonth(readGroupByMonth()))
+    setIsGroupByMonthRestored(true)
+  }, [dispatch])
+  const handleGroupByMonthChange = (value: boolean) => {
+    saveGroupByMonth(value)
+    dispatch(setGroupByMonth(value))
+  }
   const handleView = (p: IExtendedPayment) => dispatch(setOpenView(p))
   const handleEdit = (p: IExtendedPayment) => dispatch(setOpenEdit(p))
   const handleClose = () => dispatch(setCloseModal())
@@ -171,8 +186,15 @@ const PaymentsBlock: React.FC<PaymentsBlockProps> = ({ sepDomainID }) => {
       streetIds: filters?.street || undefined,
       type: filters?.type || undefined,
       status: filters?.status || undefined,
+      groupByMonth,
     },
-    { skip: currUserLoading || !currUser || !isUrlApplied }
+    {
+      skip:
+        currUserLoading ||
+        !currUser ||
+        !isUrlApplied ||
+        !isGroupByMonthRestored,
+    }
   )
 
   useEffect(() => {
@@ -573,6 +595,8 @@ const PaymentsBlock: React.FC<PaymentsBlockProps> = ({ sepDomainID }) => {
         domainIds.length ? refetchDebtors() : Promise.resolve(),
       ]),
     isRefreshing: paymentsFetching,
+    groupByMonth,
+    onGroupByMonthChange: handleGroupByMonthChange,
     domainFilter: filterProps.domainsFilter,
     realEstatesFilter: filterProps.companiesFilter,
     isDashboard: router.pathname === AppRoutes.INDEX,

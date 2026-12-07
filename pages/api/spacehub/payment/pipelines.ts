@@ -1,14 +1,73 @@
 import { PAYMENTS_TIMEZONE, SortOrder } from '@utils/constants'
+import Service from '@modules/models/Service'
 import type { PipelineStage } from 'mongoose'
 
+export interface PaymentsOrderOptions {
+  skip?: string | number
+  limit?: string | number
+  /** Opt-in: put whole "За місяць" months first, newest month on top. */
+  groupByMonth?: boolean
+}
+
+// `monthService` is Mixed: the id may be stored as a string or an ObjectId,
+// so convert before matching instead of a plain localField.
+const monthServiceLookup: PipelineStage.Lookup = {
+  $lookup: {
+    from: Service.collection.name,
+    let: { monthServiceId: '$monthService' },
+    pipeline: [
+      {
+        $match: {
+          $expr: {
+            $eq: [
+              '$_id',
+              {
+                $convert: {
+                  input: '$$monthServiceId',
+                  to: 'objectId',
+                  onError: null,
+                  onNull: null,
+                },
+              },
+            ],
+          },
+        },
+      },
+      { $project: { _id: 0, date: 1 } },
+    ],
+    as: 'monthServiceDoc',
+  },
+}
+
+// The month the invoice is *for*: its month service, or its own date when it
+// has none - never the moment the record was added.
+const invoiceMonthField = {
+  $dateTrunc: {
+    date: {
+      $ifNull: [{ $first: '$monthServiceDoc.date' }, '$invoiceCreationDate'],
+    },
+    unit: 'month',
+    timezone: PAYMENTS_TIMEZONE,
+  },
+}
+
+/**
+ * Orders the invoice table. By default:
+ *  1. by the calendar day of `invoiceCreationDate` (Kyiv time), newest first -
+ *     the time of day never splits one day into several groups;
+ *  2. inside a day, company groups by their newest entry, credit above debit.
+ * With `groupByMonth`, the "За місяць" month comes before all of that.
+ */
 export function getPaymentsOrderPipeline(
   options: Record<string, unknown>,
-  { skip, limit }: { skip?: string | number; limit?: string | number } = {}
+  { skip, limit, groupByMonth = false }: PaymentsOrderOptions = {}
 ) {
   const pipeline: PipelineStage[] = [
     { $match: options },
+    ...(groupByMonth ? [monthServiceLookup] : []),
     {
       $addFields: {
+        ...(groupByMonth ? { invoiceMonth: invoiceMonthField } : {}),
         invoiceCreationDay: {
           $dateTrunc: {
             date: '$invoiceCreationDate',
@@ -20,7 +79,11 @@ export function getPaymentsOrderPipeline(
     },
     {
       $setWindowFields: {
-        partitionBy: { day: '$invoiceCreationDay', company: '$company' },
+        partitionBy: {
+          ...(groupByMonth ? { month: '$invoiceMonth' } : {}),
+          day: '$invoiceCreationDay',
+          company: '$company',
+        },
         output: {
           companyDayLatest: { $max: '$invoiceCreationDate' },
         },
@@ -28,6 +91,7 @@ export function getPaymentsOrderPipeline(
     },
     {
       $sort: {
+        ...(groupByMonth ? { invoiceMonth: SortOrder.DESC } : {}),
         invoiceCreationDay: SortOrder.DESC,
         companyDayLatest: SortOrder.DESC,
         company: SortOrder.ASC,

@@ -30,6 +30,8 @@ export interface PaymentQueryParams {
   dateField?: 'invoiceCreationDate' | 'date' | 'paidAt'
   dateFrom?: string
   dateTo?: string
+  /** "true" puts whole "За місяць" months first; off by default. */
+  groupByMonth?: string | boolean
 }
 
 export interface UserContext {
@@ -243,7 +245,13 @@ export async function getPayments(
   const filter = Payment.find(options).cast(Payment)
 
   const orderedIds = (
-    await Payment.aggregate(getPaymentsOrderPipeline(filter, { skip, limit }))
+    await Payment.aggregate(
+      getPaymentsOrderPipeline(filter, {
+        skip,
+        limit,
+        groupByMonth: String(reqQuery.groupByMonth) === 'true',
+      })
+    )
   ).map(({ _id }) => _id)
 
   const unorderedPayments = await Payment.find({ _id: { $in: orderedIds } })
