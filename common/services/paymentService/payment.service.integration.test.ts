@@ -628,12 +628,45 @@ describe('getPayments — sorting by «Дата створення» ignores the
     // 13.11 is one group (company first by its newest entry), then 12.11.
     expect(await listNumbers()).toEqual([1, 3, 2, 4])
   })
+
+  it('ignores the «За місяць» month unless grouping is switched on', async () => {
+    const { domain, street, company } = await seedScope({
+      companyAdminEmail: 'owner@test.com',
+    })
+    const scope = {
+      domain: domain._id,
+      street: street._id,
+      company: company._id,
+    }
+    const [may, march] = await Promise.all(
+      ['2026-05', '2026-03'].map((m) => seedMonthService(scope, m))
+    )
+
+    await seedPayment({
+      ...scope,
+      invoiceNumber: 1,
+      monthService: may._id,
+      date: new Date('2026-05-01T07:00:00Z'),
+    })
+    // A March invoice created later, on 20.05 - the newest creation day wins.
+    await seedPayment({
+      ...scope,
+      invoiceNumber: 2,
+      monthService: march._id,
+      date: new Date('2026-05-20T15:00:00Z'),
+    })
+
+    expect(await listNumbers()).toEqual([2, 1])
+  })
 })
 
-describe('getPayments — automatic «За місяць» ordering', () => {
+describe('getPayments — opt-in «За місяць» grouping (groupByMonth)', () => {
   const listNumbers = async (query = {}) =>
     (
-      await getPayments({ limit: '50', skip: '0', ...query }, asGlobalAdmin)
+      await getPayments(
+        { limit: '50', skip: '0', groupByMonth: 'true', ...query },
+        asGlobalAdmin
+      )
     ).data.map((payment: any) => payment.invoiceNumber)
 
   const seedScoped = async () => {
@@ -842,6 +875,13 @@ describe('getPayments — automatic «За місяць» ordering', () => {
     expect(
       await listNumbers({ year: 2026, month: 10, dateField: 'date' })
     ).toEqual([2])
+    // Same filter with the button off: ordered by creation day again.
+    expect(
+      await listNumbers({
+        serviceIds: `${oct._id},${sep._id}`,
+        groupByMonth: 'false',
+      })
+    ).toEqual([3, 2])
   })
 })
 

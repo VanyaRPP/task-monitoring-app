@@ -1,5 +1,5 @@
 import React from 'react'
-import { Button, Space, Grid } from 'antd'
+import { Button, Space, Grid, Tooltip } from 'antd'
 import PaymentDateRangeFilter from '@components/UI/PaymentDateRangeFilter'
 import StreetsSelector from '@components/StreetsSelector'
 import {
@@ -11,7 +11,7 @@ import { getDateRangeHistoryScope } from '@utils/dateRangeHistory'
 import { useRouter } from 'next/router'
 import { ColumnSelect } from '@components/UI/PaymentCardHeader'
 import styles from './styles.module.scss'
-import { SelectOutlined } from '@ant-design/icons'
+import { CalendarOutlined, SelectOutlined } from '@ant-design/icons'
 
 const { useBreakpoint } = Grid
 
@@ -30,6 +30,8 @@ const PaymentCardLabel = ({
   allowedServices,
   disabledBuiltInTypes,
   customServices,
+  groupByMonth,
+  onGroupByMonthChange,
 }: any) => {
   const router = useRouter()
   const { pathname } = router
@@ -43,6 +45,19 @@ const PaymentCardLabel = ({
       onChange={onDateRangeChange}
       historyScope={dateHistoryScope ?? getDateRangeHistoryScope(filters)}
     />
+  )
+
+  const groupByMonthButton = onGroupByMonthChange && (
+    <Tooltip title="Згрупувати рахунки за колонкою «За місяць», новіші місяці зверху">
+      <Button
+        icon={<CalendarOutlined />}
+        type={groupByMonth ? 'primary' : 'default'}
+        aria-pressed={Boolean(groupByMonth)}
+        onClick={() => onGroupByMonthChange(!groupByMonth)}
+      >
+        За місяцем
+      </Button>
+    </Tooltip>
   )
 
   return (
@@ -80,6 +95,7 @@ const PaymentCardLabel = ({
               customServices={customServices}
             />
             {dateRangeFilter}
+            {groupByMonthButton}
             <StreetsSelector
               className={styles.select}
               setFilters={setFilters}
@@ -108,7 +124,10 @@ const PaymentCardLabel = ({
       )}
 
       {pathname !== AppRoutes.PAYMENT && showDateRangeFilter && (
-        <div className={styles.selectors}>{dateRangeFilter}</div>
+        <div className={styles.selectors}>
+          {dateRangeFilter}
+          {groupByMonthButton}
+        </div>
       )}
     </Space>
   )

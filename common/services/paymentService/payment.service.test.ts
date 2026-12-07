@@ -143,8 +143,23 @@ describe('getPayments — sorting', () => {
     expect(getPaymentsOrderPipeline).toHaveBeenCalledWith(expect.any(Object), {
       skip: '20',
       limit: '10',
+      groupByMonth: false,
     })
     expect(aggregateMock).toHaveBeenCalledWith([{ $match: 'ordered' }])
+  })
+
+  it.each([
+    ['"true" from the query string', 'true', true],
+    ['a boolean true', true, true],
+    ['"false"', 'false', false],
+    ['anything else', '1', false],
+  ])('turns month grouping on only for %s', async (_label, value, expected) => {
+    await getPayments({ groupByMonth: value }, globalAdminContext)
+
+    expect(getPaymentsOrderPipeline).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({ groupByMonth: expected })
+    )
   })
 
   it('hydrates exactly the ids the ordering pipeline returned', async () => {
