@@ -5,11 +5,16 @@ import AreaCalculationCard from '../DomainAreaCalc'
 import DomainsServices from '../DomainsServices'
 import type { TabProps } from './types'
 
-const MyServicesTab: FC<TabProps> = ({
+export interface MyServicesTabProps extends TabProps {
+  shouldShowAreaCalculation: boolean
+}
+
+const MyServicesTab: FC<MyServicesTabProps> = ({
   form,
   editable,
   domainId,
   setIsValueChanged,
+  shouldShowAreaCalculation,
 }) => (
   <>
     <Form.Item
@@ -27,12 +32,14 @@ const MyServicesTab: FC<TabProps> = ({
       domainId={domainId}
       renderSnapshotsList={false}
     />
-    <AreaCalculationCard
-      domainId={domainId}
-      editable={editable}
-      form={form}
-      setIsValueChanged={setIsValueChanged}
-    />
+    {shouldShowAreaCalculation && (
+      <AreaCalculationCard
+        domainId={domainId}
+        editable={editable}
+        form={form}
+        setIsValueChanged={setIsValueChanged}
+      />
+    )}
   </>
 )
 
