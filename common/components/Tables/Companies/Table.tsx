@@ -717,14 +717,16 @@ const getDefaultColumns = ({
     width: 200,
     filterSearch: true,
     onFilterDropdownOpenChange: widenFilterDropdown(240),
-    render: (i: string) => {
+    render: (i: string, record: IExtendedRealestate) => {
       const companyId = realEstatesFilter?.find((f) => f.text === i)?.value
       const canFilter =
         isOnPage && setFilters && companyId && !isSingleCompanyByData
 
-      if (!isUser && debtorCompanies) {
-        const debtor = debtorCompanies?.find(
-          (companie) => companie?.companyName === i
+      // /api/debtors scopes companies by access, so no role gate is needed here.
+      if (debtorCompanies) {
+        // By id: companies in different domains may share a name.
+        const debtor = debtorCompanies.find(
+          (company) => company.companyId === record._id
         )
 
         if (debtor) {
@@ -747,7 +749,6 @@ const getDefaultColumns = ({
               companyName={i}
               totalDebt={debtor.totalDebt}
               inflation={debtor.inflation}
-              offset={[10, 0]}
             >
               {companyLabel}
             </DebtBadge>
@@ -835,7 +836,9 @@ const getDefaultColumns = ({
 
   columns.unshift(streetColumn)
 
-  if (!isSingleCompanyByData) {
+  // A User has no other place on this page showing the company name or its
+  // debt badge, so keep the column for them even with a single company.
+  if (!isSingleCompanyByData || isUser) {
     columns.unshift(domainColumn)
   }
 

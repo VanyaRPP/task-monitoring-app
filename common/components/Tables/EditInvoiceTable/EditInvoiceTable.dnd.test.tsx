@@ -192,6 +192,15 @@ describe('EditInvoicesTable — drag-and-drop послуг', () => {
 
     expect(readRows().map(([, name]) => name)).toEqual(['A', 'B', 'C'])
   })
+  it('порожня таблиця не виглядає як рядок, що перетягується', () => {
+    renderTable([])
+
+    const placeholder = document.querySelector('tr.ant-table-placeholder')
+
+    expect(placeholder).not.toHaveClass('sortableRow', 'sortableRowDragging')
+    expect(placeholder).not.toHaveAttribute('style')
+  })
+
   it('редагування поля і видалення рядка працюють після зміни порядку', () => {
     renderTable(['A', 'B', 'C'])
 

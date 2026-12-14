@@ -203,4 +203,227 @@ describe('CustomServicesCard', () => {
     )
     expect(touchedAllServices).toBe(false)
   })
+
+  test('toggles split note bar next to service name without affecting price input', () => {
+    const Wrapper: React.FC = () => {
+      const [form] = Form.useForm()
+      return (
+        <Form
+          form={form}
+          initialValues={{
+            customServices: [
+              {
+                _id: '1',
+                label: 'Послуга 1',
+                fieldName: 'service1',
+                price: 10,
+              },
+            ],
+          }}
+        >
+          <CustomServicesCard
+            form={form}
+            allCustomServices={ALL_CUSTOM_SERVICES}
+            disabled={false}
+            isServiceForm={false}
+            skipAutoPopulate={true}
+          />
+        </Form>
+      )
+    }
+
+    useWatchSpy.mockReturnValue([
+      { _id: '1', label: 'Послуга 1', fieldName: 'service1', price: 10 },
+    ])
+
+    render(<Wrapper />)
+
+    expect(screen.getByTestId('toggle-note-Послуга 1')).toBeInTheDocument()
+    expect(screen.queryByTestId('note-group-Послуга 1')).not.toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Введіть значення')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('toggle-note-Послуга 1'))
+    expect(screen.getByTestId('note-group-Послуга 1')).toBeInTheDocument()
+    expect(screen.getByTestId('note-Послуга 1')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Введіть значення')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('collapse-note-Послуга 1'))
+    expect(screen.queryByTestId('note-group-Послуга 1')).not.toBeInTheDocument()
+    expect(screen.getByTestId('toggle-note-Послуга 1')).toBeInTheDocument()
+  })
+
+  test('auto-opens split note bar when service already has a saved note', () => {
+    const Wrapper: React.FC = () => {
+      const [form] = Form.useForm()
+      return (
+        <Form
+          form={form}
+          initialValues={{
+            customServices: [
+              {
+                _id: '1',
+                label: 'Послуга 1',
+                fieldName: 'service1',
+                price: 10,
+                note: 'Важлива умова',
+              },
+            ],
+          }}
+        >
+          <CustomServicesCard
+            form={form}
+            allCustomServices={ALL_CUSTOM_SERVICES}
+            disabled={false}
+            isServiceForm={false}
+            skipAutoPopulate={true}
+          />
+        </Form>
+      )
+    }
+
+    useWatchSpy.mockReturnValue([
+      {
+        _id: '1',
+        label: 'Послуга 1',
+        fieldName: 'service1',
+        price: 10,
+        note: 'Важлива умова',
+      },
+    ])
+
+    render(<Wrapper />)
+
+    expect(screen.getByTestId('note-group-Послуга 1')).toBeInTheDocument()
+    expect(screen.getByTestId('note-Послуга 1')).toHaveValue('Важлива умова')
+  })
+
+  test('does not show note controls in service form mode', () => {
+    const Wrapper: React.FC = () => {
+      const [form] = Form.useForm()
+      return (
+        <Form
+          form={form}
+          initialValues={{
+            customServices: [
+              {
+                _id: '1',
+                label: 'Послуга 1',
+                fieldName: 'service1',
+                price: 10,
+              },
+            ],
+          }}
+        >
+          <CustomServicesCard
+            form={form}
+            allCustomServices={ALL_CUSTOM_SERVICES}
+            disabled={false}
+            isServiceForm={true}
+            skipAutoPopulate={true}
+          />
+        </Form>
+      )
+    }
+
+    useWatchSpy.mockReturnValue([
+      { _id: '1', label: 'Послуга 1', fieldName: 'service1', price: 10 },
+    ])
+
+    render(<Wrapper />)
+
+    expect(
+      screen.queryByTestId('toggle-note-Послуга 1')
+    ).not.toBeInTheDocument()
+    expect(screen.queryByTestId('note-group-Послуга 1')).not.toBeInTheDocument()
+  })
+
+  test('renders icon-only note button with "Додати примітку" tooltip when empty', async () => {
+    const Wrapper: React.FC = () => {
+      const [form] = Form.useForm()
+      return (
+        <Form
+          form={form}
+          initialValues={{
+            customServices: [
+              {
+                _id: '1',
+                label: 'Послуга 1',
+                fieldName: 'service1',
+                price: 10,
+              },
+            ],
+          }}
+        >
+          <CustomServicesCard
+            form={form}
+            allCustomServices={ALL_CUSTOM_SERVICES}
+            disabled={false}
+            isServiceForm={false}
+            skipAutoPopulate={true}
+          />
+        </Form>
+      )
+    }
+
+    useWatchSpy.mockReturnValue([
+      { _id: '1', label: 'Послуга 1', fieldName: 'service1', price: 10 },
+    ])
+
+    render(<Wrapper />)
+
+    const toggleBtn = screen.getByTestId('toggle-note-Послуга 1')
+    expect(toggleBtn).toHaveTextContent('')
+    fireEvent.mouseEnter(toggleBtn)
+    expect(await screen.findByText('Додати примітку')).toBeInTheDocument()
+  })
+
+  test('shows saved note text in tooltip when hovering collapsed note icon', async () => {
+    const Wrapper: React.FC = () => {
+      const [form] = Form.useForm()
+      return (
+        <Form
+          form={form}
+          initialValues={{
+            customServices: [
+              {
+                _id: '1',
+                label: 'Послуга 1',
+                fieldName: 'service1',
+                price: 10,
+                note: 'Рядок 1\nРядок 2',
+              },
+            ],
+          }}
+        >
+          <CustomServicesCard
+            form={form}
+            allCustomServices={ALL_CUSTOM_SERVICES}
+            disabled={false}
+            isServiceForm={false}
+            skipAutoPopulate={true}
+          />
+        </Form>
+      )
+    }
+
+    useWatchSpy.mockReturnValue([
+      {
+        _id: '1',
+        label: 'Послуга 1',
+        fieldName: 'service1',
+        price: 10,
+        note: 'Рядок 1\nРядок 2',
+      },
+    ])
+
+    render(<Wrapper />)
+
+    fireEvent.click(screen.getByTestId('collapse-note-Послуга 1'))
+    const toggleBtn = screen.getByTestId('toggle-note-Послуга 1')
+    expect(toggleBtn).toHaveTextContent('')
+    fireEvent.mouseEnter(toggleBtn)
+
+    const tooltipContent = await screen.findByTestId('note-tooltip-content')
+    expect(tooltipContent.textContent).toBe('Рядок 1\nРядок 2')
+  })
 })
