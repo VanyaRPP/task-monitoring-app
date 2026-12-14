@@ -1,5 +1,6 @@
 import { expect } from '@jest/globals'
 import handler from '../[id]'
+import InflationIndex from '@modules/models/InflationIndex'
 import Service from '@modules/models/Service'
 
 import { mockLoginAs } from '@utils/mockLoginAs'
@@ -163,6 +164,56 @@ describe('Service API - PATCH /api/service/[id]', () => {
     expect(res.status).toHaveBeenCalledWith(400)
     expect((await findService(ownService._id)).description).not.toBe(
       description
+    )
+  })
+})
+
+describe('Service API - PATCH with a cleared inflation index', () => {
+  // 2021-09 is the month of the payload.
+  const patch = (body: Record<string, unknown>) =>
+    call('PATCH', ownService._id, {
+      domain: ownDomain,
+      date: '2021-09-01T12:00:00.000Z',
+      ...body,
+    })
+  const row = (price: number) => ({
+    label: 'Інфляція',
+    fieldName: 'inflicionPrice',
+    price,
+  })
+
+  beforeEach(async () => {
+    await mockLoginAs(users.globalAdmin)
+    await InflationIndex.create({ year: 2021, month: 9, value: 101.2 })
+  })
+
+  it('stores the reference value of the month, in the row too', async () => {
+    await patch({ inflicionPrice: 0, customServices: [row(0)] })
+
+    const saved = await findService(ownService._id)
+    expect(saved.inflicionPrice).toBe(101.2)
+    expect(saved.customServices[0].price).toBe(101.2)
+  })
+
+  it('keeps an index set by hand', async () => {
+    await patch({ inflicionPrice: 99.5, customServices: [row(99.5)] })
+
+    const saved = await findService(ownService._id)
+    expect(saved.inflicionPrice).toBe(99.5)
+    expect(saved.customServices[0].price).toBe(99.5)
+  })
+
+  it('stays empty for a month the reference does not have', async () => {
+    await patch({ date: '2021-10-01T12:00:00.000Z', inflicionPrice: 0 })
+
+    expect((await findService(ownService._id)).inflicionPrice).toBe(0)
+  })
+
+  it('leaves the index alone when the update does not mention it', async () => {
+    await patch({ description: 'note' })
+
+    expect((await findService(ownService._id)).inflicionPrice).toBe(
+      ownService.inflicionPrice
     )
   })
 })

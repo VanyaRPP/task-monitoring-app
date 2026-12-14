@@ -86,6 +86,10 @@ const AddServiceForm: React.FC<Props> = ({
     number | null | undefined
   const indexOverridden = isInflationOverridden(ownIndex, indexValue)
   useInflationIndexSync(form)
+  // A domain with the inflation service edits the index in its own row.
+  const hasInflationRow = Form.useWatch('customServices', form)?.some(
+    (row) => row?.fieldName === ServiceType.Inflicion
+  )
 
   const filteredServicesPrice = (customServices) => {
     return customServices?.map((service) => {
@@ -295,6 +299,7 @@ const AddServiceForm: React.FC<Props> = ({
         <Form.Item
           name="inflicionPrice"
           label="Індекс інфляції"
+          hidden={hasInflationRow}
           extra={
             indexOverridden && (
               <InflationOverrideHint

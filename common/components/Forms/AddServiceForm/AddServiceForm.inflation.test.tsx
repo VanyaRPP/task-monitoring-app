@@ -147,23 +147,22 @@ describe('AddServiceForm: «Індекс інфляції» field', () => {
     await waitFor(() => expect(isMarked(indexInput())).toBe(false))
   })
 
-  it('copies an edited index into the «Інфляція» row', async () => {
-    const getForm = renderForm({
+  it('shows a single index input when the domain has an «Інфляція» row', async () => {
+    renderForm({
       currentService: service({
         inflicionPrice: REFERENCE,
         customServices: [rent, inflationRow(REFERENCE)],
       }),
     })
+
     await waitFor(() => expect(rowInput().value).toBe(String(REFERENCE)))
-
-    await retype(indexInput(), '103.5')
-
-    await waitFor(() => expect(rowInput().value).toBe('103.5'))
-    expect(getForm().getFieldValue('inflicionPrice')).toBe(103.5)
+    expect(indexInput().closest('.ant-form-item')).toHaveClass(
+      'ant-form-item-hidden'
+    )
   })
 
   it('copies an edited «Інфляція» row into the index', async () => {
-    renderForm({
+    const getForm = renderForm({
       currentService: service({
         inflicionPrice: REFERENCE,
         customServices: [rent, inflationRow(REFERENCE)],
@@ -173,8 +172,10 @@ describe('AddServiceForm: «Індекс інфляції» field', () => {
 
     await retype(rowInput(), '99.5')
 
-    await waitFor(() => expect(indexInput().value).toBe('99.5'))
-    expect(isMarked(indexInput())).toBe(true)
+    await waitFor(() =>
+      expect(getForm().getFieldValue('inflicionPrice')).toBe(99.5)
+    )
+    expect(isMarked(rowInput())).toBe(true)
   })
 
   it('prefills a new service with the reference value', async () => {

@@ -22,6 +22,8 @@ import {
   SOURCES,
   syncInflationIndexes,
 } from './sync'
+import { DERZHSTAT_URL } from './sources/derzhstat'
+import { NBU_URL } from './sources/nbu'
 
 jest.setTimeout(120000)
 
@@ -42,17 +44,80 @@ afterEach(async () => {
   await InflationIndex.deleteMany({})
 })
 
-const FIXTURES: Record<string, string> = Object.fromEntries(
-  SOURCES.map(({ name, url }) => [
-    url,
-    readFileSync(
-      join(__dirname, 'sources/__fixtures__', `${name}.html`),
-      'utf8'
-    ),
-  ])
+const MINFIN_PAGE = readFileSync(
+  join(__dirname, 'sources/__fixtures__/minfin.html'),
+  'utf8'
 )
 
-const fixtureFetch = async (url: string) => FIXTURES[url]
+// The dates the NBU pages are asked for must not depend on the day of the run.
+const NOW = new Date('2026-09-15T06:00:00Z')
+
+// The NBU answers from the same reference: `date` is the month after the index.
+const nbuAnswer = (url: string): string => {
+  const [, year, month] = url.match(/date=(\d{4})(\d{2})$/)
+  const reported = new Date(Date.UTC(+year, +month - 2, 1))
+  const found = INFLATION_INDEXES.find(
+    ([y, m]) =>
+      y === reported.getUTCFullYear() && m === reported.getUTCMonth() + 1
+  )
+  return JSON.stringify(
+    found
+      ? [
+          {
+            dt: `${year}${month}01`,
+            id_api: 'prices_price_cpi_',
+            tzep: 'PCPM_',
+            mcrd081: 'Total',
+            ku: null,
+            value: Math.round((found[2] - 100) * 10) / 10,
+          },
+        ]
+      : []
+  )
+}
+
+// Derzhstat answers with the reference up to the last month of the Minfin page.
+const derzhstatAnswer = (): string => {
+  const published = INFLATION_INDEXES.filter(
+    ([y, m]) => y < 2026 || (y === 2026 && m <= 8)
+  )
+  return JSON.stringify({
+    data: {
+      dataSets: [
+        {
+          series: {
+            '0:0:0:0:0': {
+              observations: Object.fromEntries(
+                published.map(([, , value], i) => [i, [String(value)]])
+              ),
+            },
+          },
+        },
+      ],
+      structures: [
+        {
+          dimensions: {
+            observation: [
+              {
+                values: published.map(([y, m]) => ({
+                  value: `${y}-M${String(m).padStart(2, '0')}`,
+                })),
+              },
+            ],
+          },
+        },
+      ],
+    },
+  })
+}
+
+const fixtureFetch = async (url: string) => {
+  if (url.startsWith(NBU_URL)) return nbuAnswer(url)
+  return url === DERZHSTAT_URL ? derzhstatAnswer() : MINFIN_PAGE
+}
+
+const sync = (fetchPage: (url: string) => Promise<string> = fixtureFetch) =>
+  syncInflationIndexes(SOURCES, fetchPage, NOW)
 
 const seedExcept = (...skip: string[]) =>
   InflationIndex.insertMany(
@@ -72,10 +137,10 @@ const findMonth = (year: number, month: number) =>
   InflationIndex.findOne({ year, month }).lean()
 
 describe('syncInflationIndexes на збережених сторінках', () => {
-  it('дописує новий місяць, на якому зійшлися обидва сайти', async () => {
+  it('дописує новий місяць, на якому зійшлися джерела', async () => {
     await seedExcept('2026-8')
 
-    const report = await syncInflationIndexes(SOURCES, fixtureFetch)
+    const report = await sync()
 
     expect(report).toEqual({
       added: [{ year: 2026, month: 8, value: 100.1 }],
@@ -94,7 +159,7 @@ describe('syncInflationIndexes на збережених сторінках', ()
   it('коли довідник актуальний, нічого не робить', async () => {
     await seedExcept()
 
-    const report = await syncInflationIndexes(SOURCES, fixtureFetch)
+    const report = await sync()
 
     expect(report.added).toEqual([])
     expect(report.mismatched).toEqual([])
@@ -104,7 +169,7 @@ describe('syncInflationIndexes на збережених сторінках', ()
   it('заповнює дірку всередині довідника', async () => {
     await seedExcept('2024-5', '2026-8')
 
-    const report = await syncInflationIndexes(SOURCES, fixtureFetch)
+    const report = await sync()
 
     expect(report.added).toEqual([
       { year: 2024, month: 5, value: 100.6 },
@@ -115,7 +180,7 @@ describe('syncInflationIndexes на збережених сторінках', ()
   it('не дописує історію раніше за перший місяць довідника', async () => {
     await seedExcept()
 
-    await syncInflationIndexes(SOURCES, fixtureFetch)
+    await sync()
 
     expect(await findMonth(2014, 12)).toBeNull()
     expect(await findMonth(2014, 1)).toBeNull()
@@ -130,7 +195,7 @@ describe('syncInflationIndexes на збережених сторінках', ()
       source: 'manual',
     })
 
-    const report = await syncInflationIndexes(SOURCES, fixtureFetch)
+    const report = await sync()
 
     expect(report.added).toEqual([])
     expect(await findMonth(2026, 8)).toMatchObject({
@@ -143,16 +208,28 @@ describe('syncInflationIndexes на збережених сторінках', ()
 describe('syncInflationIndexes, коли щось пішло не так', () => {
   beforeEach(() => seedExcept('2026-8'))
 
-  it('недоступне джерело: місяць лишається непідтвердженим і не пишеться', async () => {
-    const report = await syncInflationIndexes(SOURCES, async (url) => {
-      if (url === SOURCES[1].url) throw new Error('HTTP 503')
-      return FIXTURES[url]
-    })
+  const down =
+    (...failing: string[]) =>
+    async (url: string) => {
+      if (failing.some((part) => url.startsWith(part))) {
+        throw new Error('HTTP 403')
+      }
+      return fixtureFetch(url)
+    }
+
+  it('одне з трьох недоступне: два інші підтверджують місяць', async () => {
+    const report = await sync(down(SOURCES[1].url))
+
+    expect(report.added).toEqual([{ year: 2026, month: 8, value: 100.1 }])
+    expect(report.failedSources).toEqual([
+      { source: 'derzhstat', error: 'HTTP 403' },
+    ])
+  })
+
+  it('лишилось одне джерело: місяць непідтверджений і не пишеться', async () => {
+    const report = await sync(down(SOURCES[1].url, NBU_URL))
 
     expect(report.added).toEqual([])
-    expect(report.failedSources).toEqual([
-      { source: 'buhgalter', error: 'HTTP 503' },
-    ])
     expect(report.mismatched).toEqual([
       {
         year: 2026,
@@ -164,9 +241,19 @@ describe('syncInflationIndexes, коли щось пішло не так', () =>
     expect(await findMonth(2026, 8)).toBeNull()
   })
 
+  it('НБУ нічого не віддає: це помилка джерела, а не тиша', async () => {
+    const report = await sync(async (url) =>
+      url.startsWith(NBU_URL) ? '[]' : fixtureFetch(url)
+    )
+
+    expect(report.failedSources).toEqual([
+      { source: 'nbu', error: 'nbu: немає даних' },
+    ])
+  })
+
   it('змінена розмітка: помилку парсера видно у звіті', async () => {
-    const report = await syncInflationIndexes(SOURCES, async (url) =>
-      url === SOURCES[0].url ? '<html>редизайн</html>' : FIXTURES[url]
+    const report = await sync(async (url) =>
+      url === SOURCES[0].url ? '<html>редизайн</html>' : fixtureFetch(url)
     )
 
     expect(report.failedSources).toEqual([
@@ -175,7 +262,7 @@ describe('syncInflationIndexes, коли щось пішло не так', () =>
         error: 'minfin: очікувалась одна зведена таблиця ІСЦ, знайдено 0',
       },
     ])
-    expect(report.added).toEqual([])
+    expect(report.added).toEqual([{ year: 2026, month: 8, value: 100.1 }])
   })
 
   it('розбіжність між джерелами: місяць не пишеться', async () => {
@@ -208,9 +295,7 @@ describe('syncInflationIndexes, коли щось пішло не так', () =>
   it('на порожньому довіднику падає, а не заливає історію з 2000 року', async () => {
     await InflationIndex.deleteMany({})
 
-    await expect(syncInflationIndexes(SOURCES, fixtureFetch)).rejects.toThrow(
-      'Довідник ІСЦ порожній'
-    )
+    await expect(sync()).rejects.toThrow('Довідник ІСЦ порожній')
     expect(await InflationIndex.countDocuments()).toBe(0)
   })
 })
@@ -253,7 +338,7 @@ describe('syncInflationIndexes заповнює місячні послуги', 
   it('заповнює порожнє поле щойно доданого місяця', async () => {
     const august = await insertService(AUGUST, 0)
 
-    const report = await syncInflationIndexes(SOURCES, fixtureFetch)
+    const report = await sync()
 
     expect(report.servicesFilled).toBe(1)
     expect(await indexOf(august)).toBe(100.1)
@@ -262,7 +347,7 @@ describe('syncInflationIndexes заповнює місячні послуги', 
   it('не чіпає ручне значення', async () => {
     const august = await insertService(AUGUST, 100.5)
 
-    const report = await syncInflationIndexes(SOURCES, fixtureFetch)
+    const report = await sync()
 
     expect(report.servicesFilled).toBe(0)
     expect(await indexOf(august)).toBe(100.5)
@@ -271,7 +356,7 @@ describe('syncInflationIndexes заповнює місячні послуги', 
   it('місяць, якого немає в довіднику, лишається порожнім', async () => {
     const september = await insertService(SEPTEMBER, 0)
 
-    await syncInflationIndexes(SOURCES, fixtureFetch)
+    await sync()
 
     expect(await findMonth(2026, 9)).toBeNull()
     expect(await indexOf(september)).toBe(0)
@@ -281,7 +366,7 @@ describe('syncInflationIndexes заповнює місячні послуги', 
     await InflationIndex.create({ year: 2026, month: 8, value: 100.1 })
     const august = await insertService(AUGUST, 0)
 
-    const report = await syncInflationIndexes(SOURCES, fixtureFetch)
+    const report = await sync()
 
     expect(report.added).toEqual([])
     expect(await indexOf(august)).toBe(0)
@@ -292,7 +377,7 @@ describe('syncInflationIndexes заповнює місячні послуги', 
       .spyOn(fillServices, 'fillServicesInflation')
       .mockRejectedValue(new Error('timeout'))
 
-    const report = await syncInflationIndexes(SOURCES, fixtureFetch)
+    const report = await sync()
 
     expect(report.added).toEqual([{ year: 2026, month: 8, value: 100.1 }])
     expect(report.fillFailures).toEqual([
