@@ -123,12 +123,13 @@ const PaymentCardLabel = ({
         </Space>
       )}
 
-      {pathname !== AppRoutes.PAYMENT && showDateRangeFilter && (
-        <div className={styles.selectors}>
-          {dateRangeFilter}
-          {groupByMonthButton}
-        </div>
-      )}
+      {pathname !== AppRoutes.PAYMENT &&
+        (showDateRangeFilter || groupByMonthButton) && (
+          <div className={styles.selectors}>
+            {showDateRangeFilter && dateRangeFilter}
+            {groupByMonthButton}
+          </div>
+        )}
     </Space>
   )
 }

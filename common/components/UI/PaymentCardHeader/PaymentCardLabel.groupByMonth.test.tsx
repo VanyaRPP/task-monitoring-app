@@ -83,6 +83,18 @@ describe('PaymentCardLabel — кнопка «За місяцем»', () => {
     expect(monthButton()).toBeInTheDocument()
   })
 
+  // Saved grouping applies to the dashboard table too, so it must be possible
+  // to switch it off there.
+  it('показується і на головній, без фільтра за періодом', () => {
+    ;(useRouter as jest.Mock).mockReturnValue({
+      pathname: AppRoutes.INDEX,
+      push: jest.fn(),
+    })
+    renderLabel({ groupByMonth: true, onGroupByMonthChange: jest.fn() })
+
+    expect(monthButton()).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('не показується, якщо перемикання не підключене', () => {
     renderLabel()
 

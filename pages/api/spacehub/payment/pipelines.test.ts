@@ -17,11 +17,12 @@ describe('getPaymentsOrderPipeline', () => {
     })
   })
 
-  it('sorts by the creation day first by default, then company group, then type', () => {
+  it('sorts by the creation day, then the month, then company group and type', () => {
     const sort = stageOf(getPaymentsOrderPipeline({}), '$sort')
 
     expect(sort).toEqual({
       invoiceCreationDay: SortOrder.DESC,
+      invoiceMonth: SortOrder.DESC,
       companyDayLatest: SortOrder.DESC,
       company: SortOrder.ASC,
       type: SortOrder.ASC,
@@ -31,15 +32,13 @@ describe('getPaymentsOrderPipeline', () => {
     expect(Object.keys(sort)[0]).toBe('invoiceCreationDay')
   })
 
-  it('does not group by month unless asked - no service lookup, no month field', () => {
-    const pipeline = getPaymentsOrderPipeline({})
+  it('keeps the creation day above the month unless grouping is asked for', () => {
+    const sort = stageOf(getPaymentsOrderPipeline({}), '$sort')
 
-    expect(stageOf(pipeline, '$lookup')).toBeUndefined()
-    expect(stageOf(pipeline, '$addFields').invoiceMonth).toBeUndefined()
-    expect(stageOf(pipeline, '$setWindowFields')).toEqual({
-      partitionBy: { day: '$invoiceCreationDay', company: '$company' },
-      output: { companyDayLatest: { $max: '$invoiceCreationDate' } },
-    })
+    expect(Object.keys(sort).slice(0, 2)).toEqual([
+      'invoiceCreationDay',
+      'invoiceMonth',
+    ])
   })
 
   describe('with groupByMonth', () => {

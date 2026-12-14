@@ -55,8 +55,9 @@ const invoiceMonthField = {
  * Orders the invoice table. By default:
  *  1. by the calendar day of `invoiceCreationDate` (Kyiv time), newest first -
  *     the time of day never splits one day into several groups;
- *  2. inside a day, company groups by their newest entry, credit above debit.
- * With `groupByMonth`, the "За місяць" month comes before all of that.
+ *  2. inside a day, by the "За місяць" month, newest first;
+ *  3. inside a month, company groups by their newest entry, credit above debit.
+ * With `groupByMonth`, the month comes before the day.
  */
 export function getPaymentsOrderPipeline(
   options: Record<string, unknown>,
@@ -64,10 +65,10 @@ export function getPaymentsOrderPipeline(
 ) {
   const pipeline: PipelineStage[] = [
     { $match: options },
-    ...(groupByMonth ? [monthServiceLookup] : []),
+    monthServiceLookup,
     {
       $addFields: {
-        ...(groupByMonth ? { invoiceMonth: invoiceMonthField } : {}),
+        invoiceMonth: invoiceMonthField,
         invoiceCreationDay: {
           $dateTrunc: {
             date: '$invoiceCreationDate',
@@ -80,7 +81,7 @@ export function getPaymentsOrderPipeline(
     {
       $setWindowFields: {
         partitionBy: {
-          ...(groupByMonth ? { month: '$invoiceMonth' } : {}),
+          month: '$invoiceMonth',
           day: '$invoiceCreationDay',
           company: '$company',
         },
@@ -93,6 +94,7 @@ export function getPaymentsOrderPipeline(
       $sort: {
         ...(groupByMonth ? { invoiceMonth: SortOrder.DESC } : {}),
         invoiceCreationDay: SortOrder.DESC,
+        ...(groupByMonth ? {} : { invoiceMonth: SortOrder.DESC }),
         companyDayLatest: SortOrder.DESC,
         company: SortOrder.ASC,
         type: SortOrder.ASC,

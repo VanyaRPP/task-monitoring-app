@@ -629,7 +629,49 @@ describe('getPayments — sorting by «Дата створення» ignores the
     expect(await listNumbers()).toEqual([1, 3, 2, 4])
   })
 
-  it('ignores the «За місяць» month unless grouping is switched on', async () => {
+  it('orders one creation day by the «За місяць» month, newest first', async () => {
+    const { domain, street, company } = await seedScope({
+      companyAdminEmail: 'owner@test.com',
+    })
+    const other = await RealEstate.create({
+      domain: domain._id,
+      street: street._id,
+      companyName: 'Other company',
+      description: 'c',
+      adminEmails: ['other@test.com'],
+    })
+    const scope = { domain: domain._id, street: street._id }
+    const [may, april, march] = await Promise.all(
+      ['2026-05', '2026-04', '2026-03'].map((m) => seedMonthService(scope, m))
+    )
+
+    // Added in the "wrong" order: the oldest month is the latest entry.
+    await seedPayment({
+      ...scope,
+      company: company._id,
+      invoiceNumber: 1,
+      monthService: april._id,
+      date: new Date('2026-11-13T07:00:00Z'),
+    })
+    await seedPayment({
+      ...scope,
+      company: other._id,
+      invoiceNumber: 2,
+      monthService: may._id,
+      date: new Date('2026-11-13T09:00:00Z'),
+    })
+    await seedPayment({
+      ...scope,
+      company: company._id,
+      invoiceNumber: 3,
+      monthService: march._id,
+      date: new Date('2026-11-13T15:00:00Z'),
+    })
+
+    expect(await listNumbers()).toEqual([2, 1, 3])
+  })
+
+  it('keeps the creation day above the «За місяць» month by default', async () => {
     const { domain, street, company } = await seedScope({
       companyAdminEmail: 'owner@test.com',
     })
