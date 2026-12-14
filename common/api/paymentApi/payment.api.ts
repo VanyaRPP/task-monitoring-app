@@ -89,9 +89,12 @@ export const paymentApi = createApi({
         dateFrom?: string
         /** ISO instant, inclusive upper bound on invoiceCreationDate. */
         dateTo?: string
+        /** Opt-in: order by the "За місяць" month first, newest on top. */
+        groupByMonth?: boolean
       }
     >({
       query: ({
+        groupByMonth,
         limit,
         skip,
         email,
@@ -128,6 +131,7 @@ export const paymentApi = createApi({
             serviceIds,
             dateField,
             status,
+            groupByMonth: groupByMonth || undefined,
           },
         }
       },

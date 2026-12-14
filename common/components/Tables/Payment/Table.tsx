@@ -93,6 +93,8 @@ interface PaymentsTableProps {
   paymentsDeleteItems: PaymentDeleteItem[]
   selectedPayments: IExtendedPayment[]
   tableEventProps: TableEventProps
+  groupByMonth?: boolean
+  onGroupByMonthChange?: (value: boolean) => void
 }
 
 const PaymentsTable: React.FC<PaymentsTableProps> = ({
@@ -109,6 +111,8 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({
   onSelectPayments,
   onSetDeleteItems,
   tableEventProps,
+  groupByMonth,
+  onGroupByMonthChange,
 }) => {
   const router = useRouter()
   const { pathname } = router
@@ -165,6 +169,8 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({
     onSendPaymentEmail,
     onUpdatePaymentStatus,
     deleteLoading,
+    groupByMonth,
+    onGroupByMonthChange,
   })
 
   const visibleColumns = (allColumns as ColumnType<IExtendedPayment>[]).filter(
