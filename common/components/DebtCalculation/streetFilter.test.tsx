@@ -106,17 +106,17 @@ describe('address filter', () => {
     ])
   })
 
-  it('starts on the first address and its first company', async () => {
+  it('starts with every address and the first company', async () => {
     render(<Harness />)
 
-    expect(await optionsOf('Компанія')).toEqual(['Квартира №3'])
-    expect(screen.getByTestId('company')).toHaveTextContent('c-3')
+    expect(await optionsOf('Компанія')).toHaveLength(4)
+    expect(screen.getByTestId('company')).toHaveTextContent('c-1')
   })
 
-  it('starts on the address of a company that is already chosen', async () => {
+  it('leaves the addresses unfiltered for an already chosen company', async () => {
     render(<Harness initialCompanyId="c-4" />)
 
-    expect(await optionsOf('Компанія')).toEqual(['Комора'])
+    expect(await optionsOf('Компанія')).toHaveLength(4)
     expect(screen.getByTestId('company')).toHaveTextContent('c-4')
   })
 
@@ -128,8 +128,9 @@ describe('address filter', () => {
     expect(await optionsOf('Компанія')).toEqual(['Квартира №1', 'Квартира №2'])
   })
 
-  it('does not pick an address again once it is cleared by hand', async () => {
+  it('lists every company again once the address is cleared', async () => {
     render(<Harness />)
+    await choose('Адреса', /^вул\. Шевченка 8/)
 
     await userEvent.hover(screen.getByRole('combobox', { name: 'Адреса' }))
     await userEvent.click(

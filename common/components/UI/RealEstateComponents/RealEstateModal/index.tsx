@@ -4,6 +4,7 @@ import {
 } from '@common/api/realestateApi/realestate.api'
 import React, { FC, useEffect, useState, useRef, useMemo } from 'react'
 import {
+  IAddRealestateResponse,
   IExtendedRealestate,
   IRealestate,
 } from '@common/api/realestateApi/realestate.api.types'
@@ -33,6 +34,8 @@ interface Props {
    */
   draft?: Partial<IRealestate>
   editable?: boolean
+  /** Called with the company the form has just created. */
+  onCreated?: (company: IExtendedRealestate) => void
 }
 
 const RealEstateModal: FC<Props> = ({
@@ -41,6 +44,7 @@ const RealEstateModal: FC<Props> = ({
   currentRealEstate,
   draft,
   editable,
+  onCreated,
 }) => {
   const [form] = Form.useForm()
   // What the fields start from: the company being edited, or a draft.
@@ -114,7 +118,10 @@ const RealEstateModal: FC<Props> = ({
       domain: currentRealEstate
         ? getEntityId(currentRealEstate?.domain)
         : chosenRealEstate?.domain || currentDomainId,
-      street: getEntityId(source?.street),
+      // A new company keeps the address the select may have picked already.
+      street:
+        getEntityId(source?.street) ||
+        (currentRealEstate ? '' : form.getFieldValue('street')),
       companyName: source?.companyName || '',
       description: source?.description || '',
       adminEmails: source?.adminEmails || [],
@@ -229,6 +236,10 @@ const RealEstateModal: FC<Props> = ({
       closeModal()
       const action = currentRealEstate ? 'Збережено' : 'Додано'
       message.success(action)
+      if (!currentRealEstate) {
+        const created = response.data as IAddRealestateResponse
+        onCreated?.(created.data)
+      }
     } else {
       const action = currentRealEstate ? 'збереженні' : 'додаванні'
       // Surface the server's reason so the failure is diagnosable instead of a
