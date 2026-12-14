@@ -1,14 +1,21 @@
-import { FileExcelOutlined, QuestionCircleOutlined } from '@ant-design/icons'
+import {
+  FileExcelOutlined,
+  PlusOutlined,
+  QuestionCircleOutlined,
+} from '@ant-design/icons'
 import { useGetDomainsQuery } from '@common/api/domainApi/domain.api'
+import { IExtendedRealestate } from '@common/api/realestateApi/realestate.api.types'
 import {
   Button,
   DatePicker,
+  Divider,
   InputNumber,
   Select,
   Space,
   Tooltip,
   Typography,
 } from 'antd'
+import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDebtCalculationContext } from './'
 import BuildingTariffs from './BuildingTariffs'
@@ -18,6 +25,11 @@ import ExcludedPeriods from './ExcludedPeriods'
 import PrintPreview from './PrintPreview'
 import { useExportExcel } from './useExportExcel'
 import s from './style.module.scss'
+
+const RealEstateModal = dynamic(
+  () => import('@components/UI/RealEstateComponents/RealEstateModal'),
+  { ssr: false }
+)
 
 const METHOD_HINT =
   'За залишком — як у паперовому Акті ОСББ: сукупний коефіцієнт за весь ' +
@@ -53,6 +65,8 @@ const DebtCalculationHeader: React.FC = () => {
   // An address holds many companies: narrowing by it first makes the company
   // list short. A filter only - nothing on the page depends on it.
   const [streetId, setStreetId] = useState<string | undefined>()
+  const [isCompanyListOpen, setIsCompanyListOpen] = useState(false)
+  const [isAddingCompany, setIsAddingCompany] = useState(false)
 
   const domainName = useMemo(
     () => domains.find(({ _id }) => String(_id) === domainId)?.name,
@@ -104,23 +118,17 @@ const DebtCalculationHeader: React.FC = () => {
       .map(({ value, label }) => ({ value, label }))
   }, [companies])
 
+  // Once per provider, and with no address filter: every company stays listed.
   const autoPickedDomainId = useRef<string>()
   useEffect(() => {
     if (!domainId || companies.length === 0) return
     if (autoPickedDomainId.current === domainId) return
     autoPickedDomainId.current = domainId
 
-    const current = companies.find(({ _id }) => _id === companyId)
-    if (current) {
-      setStreetId(streetKey(current.street))
-      return
+    if (!companies.some(({ _id }) => _id === companyId)) {
+      setCompanyId(companies[0]._id)
     }
-    const firstStreetId = streetOptions[0]?.value
-    setStreetId(firstStreetId)
-    setCompanyId(
-      companies.find(({ street }) => streetKey(street) === firstStreetId)?._id
-    )
-  }, [domainId, companies, companyId, streetOptions, setCompanyId])
+  }, [domainId, companies, companyId, setCompanyId])
 
   const companyOptions = useMemo(
     () =>
@@ -139,6 +147,20 @@ const DebtCalculationHeader: React.FC = () => {
     if (value && current && streetKey(current.street) !== value) {
       setCompanyId(undefined)
     }
+  }
+
+  const openCompanyModal = (): void => {
+    setIsCompanyListOpen(false)
+    setIsAddingCompany(true)
+  }
+
+  // Select the company just added, moving the address filter along if it would
+  // hide it.
+  const selectCreatedCompany = ({ _id, street }: IExtendedRealestate): void => {
+    // The create response carries the street as a plain id, not an object.
+    const createdStreet = (street as unknown as string) || NO_STREET
+    if (streetId && streetId !== createdStreet) setStreetId(createdStreet)
+    setCompanyId(_id)
   }
 
   return (
@@ -210,6 +232,23 @@ const DebtCalculationHeader: React.FC = () => {
             disabled={!domainId}
             showSearch
             optionFilterProp="label"
+            open={isCompanyListOpen}
+            onOpenChange={setIsCompanyListOpen}
+            popupRender={(menu) => (
+              <>
+                {menu}
+                <Divider className={s.ListDivider} />
+                <Button
+                  type="text"
+                  block
+                  icon={<PlusOutlined />}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={openCompanyModal}
+                >
+                  Додати компанію
+                </Button>
+              </>
+            )}
           />
         </label>
 
@@ -271,6 +310,18 @@ const DebtCalculationHeader: React.FC = () => {
           <ExcludedPeriods />
         </div>
       </Space>
+
+      {isAddingCompany && (
+        <RealEstateModal
+          editable
+          chosenRealEstate={{
+            domain: domainId,
+            street: streetId === NO_STREET ? undefined : streetId,
+          }}
+          closeModal={() => setIsAddingCompany(false)}
+          onCreated={selectCreatedCompany}
+        />
+      )}
     </div>
   )
 }

@@ -66,12 +66,16 @@ export const realestateApi = createApi({
           },
         }
       },
+      // The bare tag keeps an empty list refetching once a company is added.
       providesTags: (response) =>
         response
-          ? response.data.flatMap((item) => [
-              { type: 'RealEstate', id: item._id },
-              { type: 'ArchivedApi', id: item._id },
-            ])
+          ? [
+              'RealEstate',
+              ...response.data.flatMap((item) => [
+                { type: 'RealEstate' as const, id: item._id },
+                { type: 'ArchivedApi' as const, id: item._id },
+              ]),
+            ]
           : [],
     }),
 
