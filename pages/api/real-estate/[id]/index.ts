@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 import Domain from '@modules/models/Domain'
-import RealEstate from '@modules/models/RealEstate'
+import RealEstate, { NOTE_MAX_LENGTH } from '@modules/models/RealEstate'
 import start, { Data } from '@pages/api/api.config'
 import { getCurrentUser } from '@utils/getCurrentUser'
 import {
@@ -21,6 +21,18 @@ export default async function handler(
   const ctx = { user, isGlobalAdmin, isDomainAdmin, isUser }
 
   const updateWithDraftServices = async (body, domainId) => {
+    // findOneAndUpdate skips the schema validators. Checked before the draft
+    // services are created, so a rejected save leaves nothing behind.
+    const hasLongNote =
+      Array.isArray(body.customServices) &&
+      body.customServices.some((entry) => entry?.note?.length > NOTE_MAX_LENGTH)
+    if (hasLongNote) {
+      return res.status(400).json({
+        success: false,
+        message: `Note must be at most ${NOTE_MAX_LENGTH} characters`,
+      })
+    }
+
     const result = await withDraftCompanyServices(body, domainId, ctx, (b) =>
       RealEstate.findOneAndUpdate({ _id: req.query.id }, b, {
         returnDocument: 'after',

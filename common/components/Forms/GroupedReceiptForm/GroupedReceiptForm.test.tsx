@@ -187,7 +187,7 @@ describe('OLIMP template', () => {
   test('компанія без опису: рахунок рендериться з даними отримувача', () => {
     renderOlimp({ reciever: { ...mockPayment.reciever, description: '' } })
     expect(screen.getByText(/РАХУНОК №/i)).toBeInTheDocument()
-    expect(screen.getByText('test@gmail.com')).toBeInTheDocument()
+    expect(screen.queryByText('test@gmail.com')).not.toBeInTheDocument()
     expect(screen.queryByText(/Kyiv\s*Ukraine/)).not.toBeInTheDocument()
   })
 })

@@ -1,5 +1,5 @@
 import { expect } from '@jest/globals'
-import { mockLoginAs } from '@utils/mockLoginAs'
+import { getServerSession } from 'next-auth'
 import { setupTestEnvironment } from '@utils/setupTestEnvironment'
 import { realEstates, users } from '@utils/testData'
 import listHandler from '..'
@@ -10,6 +10,10 @@ jest.mock('@pages/api/auth/[...nextauth]', () => ({ authOptions: {} }))
 jest.mock('@pages/api/api.config', () => jest.fn())
 
 setupTestEnvironment()
+
+// `mockLoginAs` covers a single request, while these tests send several.
+const loginAs = (user: (typeof users)[keyof typeof users]) =>
+  jest.mocked(getServerSession).mockResolvedValue({ user } as never)
 
 const call = async (handler: any, req: any) => {
   const res = { status: jest.fn(() => res), json: jest.fn() } as any
@@ -43,7 +47,7 @@ describe('Company service notes', () => {
   )
 
   it('saves, returns, edits and clears a note', async () => {
-    await mockLoginAs(users.globalAdmin)
+    loginAs(users.globalAdmin)
 
     await patch(own._id, [entry('Line 1\nLine 2')])
     let res = await getCompanies({ companyId: own._id })
@@ -59,14 +63,14 @@ describe('Company service notes', () => {
   })
 
   it('defaults to an empty note when none is provided', async () => {
-    await mockLoginAs(users.globalAdmin)
+    loginAs(users.globalAdmin)
     await patch(own._id, [entry()])
     const res = await getCompanies({ companyId: own._id })
     expect(res.body.data[0].customServices[0].note).toBe('')
   })
 
   it('keeps notes of the same service separate between companies', async () => {
-    await mockLoginAs(users.globalAdmin)
+    loginAs(users.globalAdmin)
     await patch(own._id, [entry('Note for A')])
     await patch(foreign._id, [entry('Note for B')])
 
@@ -78,11 +82,11 @@ describe('Company service notes', () => {
   })
 
   it("does not expose another company's notes to a regular user", async () => {
-    await mockLoginAs(users.globalAdmin)
+    loginAs(users.globalAdmin)
     await patch(own._id, [entry('Mine')])
     await patch(foreign._id, [entry('Secret of B')])
 
-    await mockLoginAs(users.user)
+    loginAs(users.user)
     const res = await getCompanies({})
     const ids = res.body.data.map((c: any) => String(c._id))
 
@@ -95,13 +99,13 @@ describe('Company service notes', () => {
   })
 
   it('does not let a regular user change notes', async () => {
-    await mockLoginAs(users.user)
+    loginAs(users.user)
     const res = await patch(own._id, [entry('Hacked')])
     expect(res.status).toHaveBeenCalledWith(400)
   })
 
   it('rejects over-long notes', async () => {
-    await mockLoginAs(users.globalAdmin)
+    loginAs(users.globalAdmin)
     const res = await patch(own._id, [entry('x'.repeat(2001))], {})
     expect(res.status).toHaveBeenCalledWith(400)
   })
