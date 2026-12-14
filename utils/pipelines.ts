@@ -17,7 +17,8 @@ export function getDomainsPipeline(
   isGlobalAdmin,
   email,
   filteredCompanys = null,
-  filteredStreets = null
+  filteredStreets = null,
+  includeArchived = false
 ) {
   return [
     {
@@ -60,17 +61,22 @@ export function getDomainsPipeline(
         domainDetails: { $first: '$domainDetails' },
       },
     },
-    {
-      $match: {
-        $expr: {
-          $ne: ['$domainDetails.archived', true],
-        },
-      },
-    },
+    ...(includeArchived
+      ? []
+      : [
+          {
+            $match: {
+              $expr: {
+                $ne: ['$domainDetails.archived', true],
+              },
+            },
+          },
+        ]),
     {
       $project: {
         'domainDetails.name': 1,
         'domainDetails._id': 1,
+        'domainDetails.archived': 1,
       },
     },
   ]
@@ -105,7 +111,13 @@ export function getRealEstatesPipeline({
         $expr: {
           $and: [
             { $in: ['$companyDetails.domain', distinctedDomainsIds] },
-            { $in: ['$companyDetails.street', distinctedStreetsIds] },
+            {
+              $cond: [
+                { $eq: [distinctedStreetsIds, null] },
+                true,
+                { $in: ['$companyDetails.street', distinctedStreetsIds] },
+              ],
+            },
           ],
         },
       },

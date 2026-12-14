@@ -119,7 +119,7 @@ const RealEstateModal: FC<Props> = ({
       // A new company keeps the address the select may have picked already.
       street:
         getEntityId(source?.street) ||
-        (currentRealEstate ? '' : form.getFieldValue('street')),
+        (currentRealEstate ? undefined : form.getFieldValue('street')),
       companyName: source?.companyName || '',
       description: source?.description || '',
       adminEmails: source?.adminEmails || [],
@@ -190,10 +190,7 @@ const RealEstateModal: FC<Props> = ({
 
     const realEstateData = {
       domain: getEntityId(formData.domain),
-      street:
-        getEntityId(formData.street) ||
-        getEntityId(currentRealEstate?.street) ||
-        undefined,
+      street: getEntityId(formData.street) || null,
       companyName: formData.companyName,
       // Always send the key: an omitted field would keep the old value on PATCH.
       description: formData.description ?? '',

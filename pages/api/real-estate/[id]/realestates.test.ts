@@ -4,7 +4,7 @@ import Domain from '@modules/models/Domain'
 import RealEstate from '@modules/models/RealEstate'
 import { mockLoginAs } from '@utils/mockLoginAs'
 import { setupTestEnvironment } from '@utils/setupTestEnvironment'
-import { realEstates, users, domains } from '@utils/testData'
+import { realEstates, users, domains, streets } from '@utils/testData'
 
 jest.mock('next-auth', () => ({ getServerSession: jest.fn() }))
 jest.mock('@pages/api/auth/[...nextauth]', () => ({ authOptions: {} }))
@@ -470,5 +470,73 @@ describe('RealEstate API - DELETE', () => {
         message: expect.stringContaining('not allowed'),
       })
     )
+  })
+})
+
+describe('RealEstate API - PATCH street', () => {
+  const patch = async (id: string, body: Record<string, unknown>) => {
+    const mockReq = { method: 'PATCH', query: { id }, body } as any
+    const mockRes = {
+      status: jest.fn(() => mockRes),
+      json: jest.fn(),
+    } as any
+    await handler(mockReq, mockRes)
+    return mockRes
+  }
+
+  it.each([
+    ['GlobalAdmin', users.globalAdmin],
+    ['DomainAdmin', users.domainAdmin],
+  ])(
+    'removes the street (sent as null) and keeps other data as %s',
+    async (_, actor) => {
+      const before = await RealEstate.findById(realEstates[0]._id).lean()
+      expect(before?.street).toBeTruthy()
+      await mockLoginAs(actor)
+
+      const res = await patch(realEstates[0]._id, {
+        companyName: realEstates[0].companyName,
+        description: realEstates[0].description,
+        totalArea: realEstates[0].totalArea,
+        street: null,
+      })
+
+      expect(res.status).toHaveBeenCalledWith(200)
+
+      const stored = await RealEstate.findById(realEstates[0]._id).lean()
+      expect(stored?.street ?? null).toBeNull()
+      expect(stored?.domain.toString()).toBe(realEstates[0].domain)
+      expect(stored).toMatchObject({
+        companyName: realEstates[0].companyName,
+        description: realEstates[0].description,
+        totalArea: realEstates[0].totalArea,
+        pricePerMeter: realEstates[0].pricePerMeter,
+        rentPart: realEstates[0].rentPart,
+        adminEmails: realEstates[0].adminEmails,
+      })
+    }
+  )
+
+  it('adds a street to a company that has none', async () => {
+    await RealEstate.updateOne(
+      { _id: realEstates[0]._id },
+      { $set: { street: null } }
+    )
+    await mockLoginAs(users.globalAdmin)
+
+    const res = await patch(realEstates[0]._id, { street: streets[1]._id })
+
+    expect(res.status).toHaveBeenCalledWith(200)
+    const stored = await RealEstate.findById(realEstates[0]._id).lean()
+    expect(stored?.street?.toString()).toBe(streets[1]._id)
+  })
+
+  it('changes the street of a company', async () => {
+    await mockLoginAs(users.globalAdmin)
+
+    await patch(realEstates[0]._id, { street: streets[2]._id })
+
+    const stored = await RealEstate.findById(realEstates[0]._id).lean()
+    expect(stored?.street?.toString()).toBe(streets[2]._id)
   })
 })

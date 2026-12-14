@@ -8,19 +8,32 @@ import {
   IGetRealestateResponse,
   IRealestate,
 } from './realestate.api.types'
+import { filterApi } from '@common/api/filterApi/filter.api'
 import { customServicesApi } from '@common/api/customServicesApi/customServices.api'
 import { isDraftServiceEntry } from '@utils/companyServiceDrafts'
 
+interface IMutationLifecycle {
+  dispatch: (action: unknown) => unknown
+  queryFulfilled: Promise<unknown>
+}
+
+// The company filter is built from the companies, so it has to be refetched.
+const invalidateFiltersOnSuccess = async (
+  _arg: unknown,
+  { dispatch, queryFulfilled }: IMutationLifecycle
+): Promise<void> => {
+  try {
+    await queryFulfilled
+    dispatch(filterApi.util.invalidateTags(['Filter']))
+  } catch {
+    // mutation failed; nothing to invalidate
+  }
+}
+
 const refreshCatalogAfterDraftServices = async (
   arg: { customServices?: unknown },
-  {
-    dispatch,
-    queryFulfilled,
-  }: {
-    dispatch: (action: unknown) => unknown
-    queryFulfilled: Promise<unknown>
-  }
-) => {
+  { dispatch, queryFulfilled }: IMutationLifecycle
+): Promise<void> => {
   if (
     !Array.isArray(arg?.customServices) ||
     !arg.customServices.some(isDraftServiceEntry)
@@ -31,8 +44,18 @@ const refreshCatalogAfterDraftServices = async (
     await queryFulfilled
     dispatch(customServicesApi.util.invalidateTags(['CustomService']))
   } catch {
-    // save failed — nothing was created
+    // save failed - nothing was created
   }
+}
+
+const onRealEstateSaved = async (
+  arg: { customServices?: unknown },
+  lifecycle: IMutationLifecycle
+): Promise<void> => {
+  await Promise.all([
+    invalidateFiltersOnSuccess(arg, lifecycle),
+    refreshCatalogAfterDraftServices(arg, lifecycle),
+  ])
 }
 
 export const realestateApi = createApi({
@@ -99,7 +122,7 @@ export const realestateApi = createApi({
         }
       },
       invalidatesTags: (response) => (response ? ['RealEstate'] : []),
-      onQueryStarted: refreshCatalogAfterDraftServices,
+      onQueryStarted: onRealEstateSaved,
     }),
     deleteRealEstate: builder.mutation<
       IDeleteRealestateResponse,
@@ -112,6 +135,7 @@ export const realestateApi = createApi({
         }
       },
       invalidatesTags: (response) => (response ? ['RealEstate'] : []),
+      onQueryStarted: invalidateFiltersOnSuccess,
     }),
     editRealEstate: builder.mutation<
       IExtendedRealestate,
@@ -126,7 +150,7 @@ export const realestateApi = createApi({
         }
       },
       invalidatesTags: (response) => (response ? ['RealEstate'] : []),
-      onQueryStarted: refreshCatalogAfterDraftServices,
+      onQueryStarted: onRealEstateSaved,
     }),
     updateArchivedItem: builder.mutation<
       IExtendedArchive,
