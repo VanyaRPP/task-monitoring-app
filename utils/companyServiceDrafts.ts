@@ -2,6 +2,7 @@ export interface DraftCompanyServiceEntry {
   _id: string
   label: string
   price: number | null
+  note?: string
   isDraft: true
 }
 

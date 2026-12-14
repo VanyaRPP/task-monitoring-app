@@ -178,6 +178,25 @@ describe('RealEstateModal — new services created on the «Послуги» tab
     expect(closeModal).toHaveBeenCalledTimes(1)
   })
 
+  it('sends the note written for a new service', async () => {
+    renderModal()
+    await addNewService('Охорона', '300')
+    await userEvent.click(screen.getByTestId('toggle-note-Охорона'))
+    await userEvent.type(screen.getByTestId('note-Охорона'), 'За фактом')
+
+    await save()
+
+    await waitFor(() => expect(editRealEstateMock).toHaveBeenCalledTimes(1))
+    expect(sentServices()).toContainEqual(
+      expect.objectContaining({
+        label: 'Охорона',
+        price: 300,
+        note: 'За фактом',
+        isDraft: true,
+      })
+    )
+  })
+
   it('saves several new services at once, each once', async () => {
     renderModal()
     await addNewService('Охорона', '300')
@@ -363,7 +382,13 @@ describe('RealEstateModal — new services created on the «Послуги» tab
 
       await waitFor(() => expect(editRealEstateMock).toHaveBeenCalledTimes(1))
       expect(sentServices()).toEqual([
-        { _id: 'svc-lift', label: 'Ліфт', fieldName: 'lift', price: 20 },
+        {
+          _id: 'svc-lift',
+          label: 'Ліфт',
+          fieldName: 'lift',
+          price: 20,
+          note: '',
+        },
       ])
     })
 

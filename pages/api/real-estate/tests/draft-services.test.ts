@@ -87,6 +87,18 @@ describe('RealEstate API — services created inline in the company modal', () =
     expect(siblingAfter.customServices).toHaveLength(0)
   })
 
+  it('keeps the note of a new service', async () => {
+    await mockLoginAs(users.domainAdmin)
+
+    const { status } = await patchCompany([
+      { ...draft('Охорона', 0), note: 'Оплата за фактом' },
+    ])
+
+    expect(status).toBe(200)
+    const saved = await RealEstate.findById(company._id).lean()
+    expect(saved.customServices[0].note).toBe('Оплата за фактом')
+  })
+
   it('keeps existing services next to the new one', async () => {
     const existing = await CustomService.create({
       name: 'Прибирання',

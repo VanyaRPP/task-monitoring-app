@@ -295,6 +295,7 @@ export interface CompanyServiceEntry {
   label?: unknown
   fieldName?: unknown
   price?: unknown
+  note?: unknown
   isDraft?: unknown
 }
 
@@ -388,6 +389,7 @@ export async function withDraftCompanyServices<
         label: created.name,
         fieldName: created.fieldName,
         price: draft.price,
+        note: draft.note,
       })
     }
 

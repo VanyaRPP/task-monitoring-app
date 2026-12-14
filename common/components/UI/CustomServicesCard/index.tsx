@@ -1,13 +1,14 @@
-import { FC, useEffect, useMemo, useRef, useState } from 'react'
+import { CSSProperties, FC, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  Input,
   InputNumber,
   Space,
   Button,
   Form,
-  Input,
   Select,
   Tooltip,
   Typography,
+  theme,
 } from 'antd'
 import type { InputRef, RefSelectProps } from 'antd'
 import { useGetCurrentUserQuery } from '@common/api/userApi/user.api'
@@ -18,6 +19,8 @@ import {
   CheckOutlined,
   EditOutlined,
   PlusOutlined,
+  FileTextOutlined,
+  UpOutlined,
 } from '@ant-design/icons'
 import {
   createDraftServiceEntry,
@@ -25,6 +28,7 @@ import {
   isDraftServiceEntry,
 } from '@utils/companyServiceDrafts'
 import { useSelectTabNavigation } from '@modules/hooks/useSelectTabNavigation'
+import s from './style.module.scss'
 
 type CustomServicesCardProps = {
   form: any
@@ -43,10 +47,15 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
   skipAutoPopulate = false,
   allowCreateServices = false,
 }) => {
+  const { token } = theme.useToken()
   const { data: user } = useGetCurrentUserQuery()
   const isAdmin = useMemo(() => isAdminCheck(user?.roles), [user])
 
-  const customServices = Form.useWatch('customServices', form) || []
+  const watchedCustomServices = Form.useWatch('customServices', form)
+  const customServices = useMemo(
+    () => watchedCustomServices || [],
+    [watchedCustomServices]
+  )
   const selectedIds: string[] = customServices.map((s: any) => s._id)
 
   const draftIds: string[] = customServices
@@ -69,6 +78,26 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
     if (!editingDraftId) return
     draftNameInputRef.current?.focus({ cursor: 'all' })
   }, [editingDraftId])
+
+  const [openNoteIds, setOpenNoteIds] = useState<Set<string>>(() => new Set())
+  const [justOpenedNoteId, setJustOpenedNoteId] = useState<string | null>(null)
+  const autoOpenedNoteIdsRef = useRef<Set<string>>(new Set())
+
+  const noteCssVars = useMemo(
+    () =>
+      ({
+        '--note-border': token.colorBorder,
+        '--note-border-hover': token.colorPrimaryHover,
+        '--note-border-focus': token.colorPrimary,
+        '--note-focus-shadow': token.controlOutline,
+        '--note-addon-bg': token.colorFillSecondary,
+        '--note-input-bg': token.colorBgContainer,
+        '--note-text': token.colorText,
+        '--note-radius': `${token.borderRadius}px`,
+        '--note-error-color': token.colorError,
+      }) as CSSProperties,
+    [token]
+  )
 
   const buildEntry = (service: any) => ({
     _id: service?._id,
@@ -173,6 +202,16 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
     const removed = customServices[index]
     if (removed?._id === editingDraftId) setEditingDraftId(null)
     if (removed?._id) unconfirmedDraftIdsRef.current.delete(removed._id)
+    const removedKey = removed?._id ? String(removed._id) : null
+    if (removedKey) {
+      autoOpenedNoteIdsRef.current.delete(removedKey)
+      setOpenNoteIds((prev) => {
+        if (!prev.has(removedKey)) return prev
+        const next = new Set(prev)
+        next.delete(removedKey)
+        return next
+      })
+    }
     const updated = [...customServices]
     updated.splice(index, 1)
     commitServices(updated)
@@ -277,9 +316,51 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
       const error = getDraftServiceNameError(value, takenNames)
       if (error) throw new Error(error)
     }
+
+  const handleOpenNote = (serviceKey: string) => {
+    autoOpenedNoteIdsRef.current.add(serviceKey)
+    setOpenNoteIds((prev) => {
+      const next = new Set(prev)
+      next.add(serviceKey)
+      return next
+    })
+    setJustOpenedNoteId(serviceKey)
+  }
+
+  const handleCloseNote = (serviceKey: string) => {
+    autoOpenedNoteIdsRef.current.add(serviceKey)
+    setOpenNoteIds((prev) => {
+      if (!prev.has(serviceKey)) return prev
+      const next = new Set(prev)
+      next.delete(serviceKey)
+      return next
+    })
+    setJustOpenedNoteId((prev) => (prev === serviceKey ? null : prev))
+  }
+
   const dashIfEmpty = (v: any) => (v === 0 || v ? v : '-')
 
   const autoPopulatedRef = useRef(false)
+
+  useEffect(() => {
+    if (isServiceForm) return
+    const toOpen: string[] = []
+    for (const service of customServices) {
+      const id = service?._id ? String(service._id) : ''
+      if (!id || autoOpenedNoteIdsRef.current.has(id)) continue
+      if (typeof service?.note === 'string' && service.note.trim()) {
+        autoOpenedNoteIdsRef.current.add(id)
+        toOpen.push(id)
+      }
+    }
+    if (toOpen.length > 0) {
+      setOpenNoteIds((prev) => {
+        const next = new Set(prev)
+        toOpen.forEach((id) => next.add(id))
+        return next
+      })
+    }
+  }, [customServices, isServiceForm])
 
   useEffect(() => {
     if (skipAutoPopulate || disabled) return
@@ -305,7 +386,7 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
   ])
 
   return (
-    <div>
+    <div style={noteCssVars}>
       {!disabled && !isServiceForm && (
         <Tooltip
           title={
@@ -382,70 +463,25 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
           <>
             {fields.map((field, index) => {
               const service = customServices[index]
-              const isDraft = isDraftServiceEntry(service)
-              const isEditingName = isDraft && service._id === editingDraftId
-              return (
-                <Space
-                  key={field.key}
-                  style={{
-                    width: '100%',
-                    display: 'grid',
-                    gridTemplateColumns: disabled ? '1fr' : '1fr auto',
-                    columnGap: 8,
-                    marginBottom: 6,
-                    marginTop: 6,
-                  }}
-                  align="start"
-                >
-                  <div>
-                    {isDraft && (
-                      <Form.Item
-                        name={[field.name, 'label']}
-                        rules={[{ validator: validateDraftName(index) }]}
-                        style={{ marginBottom: 8 }}
-                      >
-                        {isEditingName ? (
-                          <Input
-                            ref={draftNameInputRef}
-                            aria-label="Назва нової послуги"
-                            maxLength={256}
-                            style={{ width: 440 }}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Escape') {
-                                e.preventDefault()
-                                e.stopPropagation()
-                                cancelDraftEditing(service._id)
-                              } else if (e.key === 'Enter') {
-                                e.preventDefault()
-                                confirmDraftName(service._id)
-                              }
-                            }}
-                            onBlur={() => confirmDraftName(service._id)}
-                            suffix={
-                              <Button
-                                type="text"
-                                size="small"
-                                icon={<CloseOutlined />}
-                                aria-label="Скасувати створення послуги"
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => cancelDraftEditing(service._id)}
-                              />
-                            }
-                          />
-                        ) : (
-                          <DraftServiceName
-                            onEdit={() =>
-                              startEditingDraft(service._id, service.label)
-                            }
-                          />
-                        )}
-                      </Form.Item>
-                    )}
+
+              if (isServiceForm) {
+                return (
+                  <Space
+                    key={field.key}
+                    style={{
+                      width: '100%',
+                      display: 'grid',
+                      gridTemplateColumns: disabled ? '1fr' : '1fr auto',
+                      columnGap: 8,
+                      marginBottom: 6,
+                      marginTop: 6,
+                    }}
+                    align="start"
+                  >
                     <Form.Item
                       name={[field.name, 'price']}
-                      label={isDraft ? undefined : service?.label}
+                      label={service?.label}
                       rules={
-                        isServiceForm &&
                         service?.fieldName === ServiceType.Inflicion
                           ? []
                           : [{ required: true, message: 'Введіть значення' }]
@@ -459,23 +495,219 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
                         parser={inputNumberParser}
                         placeholder="Введіть значення"
                         style={{
-                          width: disabled ? '100%' : !isServiceForm ? 440 : 470,
+                          width: disabled ? '100%' : 470,
                         }}
                         disabled={disabled}
                       />
                     </Form.Item>
+                  </Space>
+                )
+              }
+
+              const serviceKey = String(service?._id ?? field.key)
+              const hasNote = Boolean(
+                typeof service?.note === 'string' && service.note.trim()
+              )
+              const isDraft = isDraftServiceEntry(service)
+              const isEditingName = isDraft && service._id === editingDraftId
+              // The name input must stay mounted while editing, so the note
+              // bar (which replaces the label) is closed meanwhile.
+              const isNoteOpen = disabled
+                ? hasNote
+                : !isEditingName && openNoteIds.has(serviceKey)
+              const isPriceRequired = !hasNote
+              const rowGridClass = disabled ? s.rowGridDisabled : s.rowGrid
+
+              return (
+                <div key={field.key} className={s.serviceBlock}>
+                  <div className={`${rowGridClass} ${s.headerRow}`}>
+                    {isNoteOpen ? (
+                      <div
+                        className={`${s.noteGroup} ${
+                          disabled ? s.noteGroupDisabled : ''
+                        }`}
+                        data-testid={`note-group-${service?.label}`}
+                      >
+                        <Tooltip title={service?.label}>
+                          <div className={s.noteAddon}>
+                            {!disabled && isPriceRequired && (
+                              <span className={s.requiredMark}>*</span>
+                            )}
+                            <span className={s.noteAddonLabel}>
+                              {service?.label}
+                            </span>
+                          </div>
+                        </Tooltip>
+                        <div className={s.noteInputWrap}>
+                          <Form.Item name={[field.name, 'note']} noStyle>
+                            <Input.TextArea
+                              variant="borderless"
+                              autoSize={{ minRows: 1, maxRows: 6 }}
+                              maxLength={2000}
+                              allowClear={!disabled}
+                              autoFocus={justOpenedNoteId === serviceKey}
+                              placeholder="Примітка"
+                              disabled={disabled}
+                              data-testid={`note-${service?.label}`}
+                            />
+                          </Form.Item>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className={s.labelRow}>
+                        <span className={s.labelText}>
+                          {!disabled && isPriceRequired && (
+                            <span className={s.requiredMark}>*</span>
+                          )}
+                          {isDraft ? (
+                            <Form.Item
+                              name={[field.name, 'label']}
+                              rules={[{ validator: validateDraftName(index) }]}
+                              style={{ marginBottom: 0 }}
+                            >
+                              {isEditingName ? (
+                                <Input
+                                  ref={draftNameInputRef}
+                                  aria-label="Назва нової послуги"
+                                  maxLength={256}
+                                  style={{ width: 440 }}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Escape') {
+                                      e.preventDefault()
+                                      e.stopPropagation()
+                                      cancelDraftEditing(service._id)
+                                    } else if (e.key === 'Enter') {
+                                      e.preventDefault()
+                                      confirmDraftName(service._id)
+                                    }
+                                  }}
+                                  onBlur={() => confirmDraftName(service._id)}
+                                  suffix={
+                                    <Button
+                                      type="text"
+                                      size="small"
+                                      icon={<CloseOutlined />}
+                                      aria-label="Скасувати створення послуги"
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={() =>
+                                        cancelDraftEditing(service._id)
+                                      }
+                                    />
+                                  }
+                                />
+                              ) : (
+                                <DraftServiceName
+                                  onEdit={() =>
+                                    startEditingDraft(
+                                      service._id,
+                                      service.label
+                                    )
+                                  }
+                                />
+                              )}
+                            </Form.Item>
+                          ) : (
+                            <span>{service?.label}</span>
+                          )}
+                          {!disabled && (
+                            <Tooltip
+                              title={
+                                hasNote ? (
+                                  <div
+                                    data-testid="note-tooltip-content"
+                                    style={{
+                                      maxWidth: 320,
+                                      maxHeight: 240,
+                                      overflowY: 'auto',
+                                      whiteSpace: 'pre-wrap',
+                                      overflowWrap: 'anywhere',
+                                    }}
+                                  >
+                                    {service?.note}
+                                  </div>
+                                ) : (
+                                  'Додати примітку'
+                                )
+                              }
+                            >
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<FileTextOutlined />}
+                                onClick={() => handleOpenNote(serviceKey)}
+                                data-testid={`toggle-note-${service?.label}`}
+                                aria-label={`Примітка для ${service?.label}`}
+                                className={s.noteToggleBtn}
+                                style={{
+                                  color: hasNote
+                                    ? '#722ed1'
+                                    : token.colorTextSecondary,
+                                }}
+                              />
+                            </Tooltip>
+                          )}
+                        </span>
+                        <Form.Item name={[field.name, 'note']} hidden>
+                          <Input />
+                        </Form.Item>
+                      </div>
+                    )}
+
+                    {!disabled && (
+                      <div className={s.actionSlot}>
+                        {isNoteOpen && (
+                          <Tooltip title="Згорнути примітку">
+                            <Button
+                              type="text"
+                              size="small"
+                              icon={<UpOutlined />}
+                              onClick={() => handleCloseNote(serviceKey)}
+                              data-testid={`collapse-note-${service?.label}`}
+                              aria-label={`Згорнути примітку для ${service?.label}`}
+                            />
+                          </Tooltip>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  {!disabled && (isAdmin || isDraft) && !isServiceForm && (
-                    <Button
-                      type="text"
-                      icon={<CloseOutlined />}
-                      aria-label={`remove-${service?.label}`}
-                      data-testid={`remove-${service?.label}`}
-                      onClick={() => handleRemoveService(index)}
-                      style={{ marginTop: 6 }}
-                    />
-                  )}
-                </Space>
+
+                  <div className={`${rowGridClass} ${s.priceRow}`}>
+                    <Form.Item
+                      name={[field.name, 'price']}
+                      rules={[
+                        {
+                          required: isPriceRequired,
+                          message: 'Введіть значення',
+                        },
+                      ]}
+                      style={{ width: '100%', marginBottom: 0 }}
+                      getValueProps={(v) =>
+                        disabled ? { value: dashIfEmpty(v) } : { value: v }
+                      }
+                    >
+                      <InputNumber
+                        aria-label={service?.label}
+                        parser={inputNumberParser}
+                        placeholder="Введіть значення"
+                        style={{ width: '100%' }}
+                        disabled={disabled}
+                      />
+                    </Form.Item>
+                    {!disabled && (
+                      <div className={s.actionSlot}>
+                        {(isAdmin || isDraft) && (
+                          <Button
+                            type="text"
+                            icon={<CloseOutlined />}
+                            aria-label={`remove-${service?.label}`}
+                            data-testid={`remove-${service?.label}`}
+                            onClick={() => handleRemoveService(index)}
+                          />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
               )
             })}
           </>
