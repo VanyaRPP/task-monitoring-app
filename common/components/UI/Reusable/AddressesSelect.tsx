@@ -112,6 +112,9 @@ const AddressesSelect: React.FC<AddressesSelectProps> = ({
     // address once the list finally arrives.
     if (isStreetsLoading) return
     if (isStreetsUninitialized && !isNewEntityValue(liveDomainId)) return
+    // A failed load says nothing about the street, and saving an emptied field
+    // would remove it from the edited record.
+    if (isStreetsError) return
 
     if (options.length === 0) {
       form.setFieldsValue({ street: undefined })
@@ -161,6 +164,7 @@ const AddressesSelect: React.FC<AddressesSelectProps> = ({
     required,
     isStreetsLoading,
     isStreetsUninitialized,
+    isStreetsError,
   ])
 
   const selectedStreet = options.find((option) => option.value === streetId)

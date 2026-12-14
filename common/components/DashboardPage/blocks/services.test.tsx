@@ -12,6 +12,9 @@ jest.mock('@common/api/userApi/user.api', () => ({
 jest.mock('@common/api/domainApi/domain.api', () => ({
   useGetDomainsByAdminQuery: jest.fn(),
 }))
+jest.mock('@common/api/inflationIndexApi/inflationIndex.api', () => ({
+  useGetInflationIndexesQuery: () => ({}),
+}))
 jest.mock('@common/api/serviceApi/service.api', () => ({
   useGetAllServicesQuery: () => ({ data: { data: [] } }),
   useDeleteServiceMutation: () => [jest.fn()],

@@ -1,0 +1,16 @@
+@mixin overridden-mark {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: #ff4d4f;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+.overridden {
+  @include overridden-mark;
+  cursor: help;
+}
+
+.overriddenInput :global(.ant-input-number-input) {
+  @include overridden-mark;
+}

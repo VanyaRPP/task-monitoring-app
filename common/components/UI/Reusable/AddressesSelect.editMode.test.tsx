@@ -2,8 +2,11 @@ import { fireEvent, render, waitFor } from '@testing-library/react'
 import { Form, FormInstance, Input } from 'antd'
 import AddressesSelect from './AddressesSelect'
 
+let mockStreetsFailed = false
+
 jest.mock('@common/api/streetApi/street.api', () => ({
   useGetAllStreetsQuery: () => {
+    if (mockStreetsFailed) return { isLoading: false, isError: true }
     return {
       data: [
         {
@@ -134,5 +137,13 @@ describe('AddressesSelect — Optional company street address in edit mode', () 
     render(<OptionalStreetWrapper edit />)
 
     expect(capturedForm?.getFieldValue('street')).toBeUndefined()
+  })
+
+  it('keeps the stored street when the list of streets fails to load', () => {
+    mockStreetsFailed = true
+    render(<OptionalStreetWrapper edit initialStreet="streetV" />)
+
+    expect(capturedForm?.getFieldValue('street')).toBe('streetV')
+    mockStreetsFailed = false
   })
 })

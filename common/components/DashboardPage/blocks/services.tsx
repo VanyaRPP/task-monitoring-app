@@ -22,6 +22,11 @@ import {
   useGetDomainFiltersQuery,
 } from '@common/api/filterApi/filter.api'
 import ModalDelete from '@components/UI/ModalDelete'
+import { useGetInflationIndexesQuery } from '@common/api/inflationIndexApi/inflationIndex.api'
+import {
+  buildInflationReference,
+  servicePeriodRange,
+} from '@utils/inflation-index/service-override'
 import InflationOverridePanel, {
   IDomainOption,
 } from '@components/InflationOverridePanel'
@@ -118,6 +123,18 @@ const ServicesBlock: React.FC<ServiceBlockProps> = ({ sepDomainID }) => {
     month: filter?.month,
   })
 
+  const periodRange = useMemo(
+    () => servicePeriodRange((servicesData?.data ?? []).map((s) => s.date)),
+    [servicesData]
+  )
+  const { data: referenceIndexes } = useGetInflationIndexesQuery(
+    periodRange ?? undefined,
+    { skip: !periodRange }
+  )
+  const inflationReference = useMemo(
+    () => buildInflationReference(referenceIndexes),
+    [referenceIndexes]
+  )
   const domainOptions: IDomainOption[] = useMemo(
     () =>
       (domainsFilter?.domainsFilter ?? []).map(({ text, value }) => ({
@@ -186,6 +203,7 @@ const ServicesBlock: React.FC<ServiceBlockProps> = ({ sepDomainID }) => {
           domainsFilter={domainsFilter}
           streetsFilter={streetsFilter}
           dateFilters={dateFilters}
+          inflationReference={inflationReference}
         />
       </TableCard>
       {isOnPage && isAdmin && chartDomains.length > 0 && (
