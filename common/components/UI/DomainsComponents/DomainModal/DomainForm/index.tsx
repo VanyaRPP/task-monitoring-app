@@ -14,6 +14,7 @@ interface Props {
   editable?: boolean
   setIsValueChanged: (value: boolean) => void
   domainId?: string
+  shouldShowAreaCalculation: boolean
 }
 
 const DomainForm: FC<Props> = ({
@@ -21,6 +22,7 @@ const DomainForm: FC<Props> = ({
   editable = true,
   setIsValueChanged,
   domainId,
+  shouldShowAreaCalculation,
 }) => {
   const tabProps = { form, editable, domainId, setIsValueChanged }
   const { data: user } = useGetCurrentUserQuery()
@@ -61,7 +63,12 @@ const DomainForm: FC<Props> = ({
                 {
                   key: 'services',
                   label: 'Мої послуги',
-                  children: <MyServicesTab {...tabProps} />,
+                  children: (
+                    <MyServicesTab
+                      {...tabProps}
+                      shouldShowAreaCalculation={shouldShowAreaCalculation}
+                    />
+                  ),
                 },
                 {
                   key: 'history',

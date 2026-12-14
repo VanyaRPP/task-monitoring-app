@@ -55,6 +55,14 @@ const DomainModal: FC<Props> = ({
     [templates]
   )
 
+  const domainTypeTemplateId = Form.useWatch('domainTypeTemplateId', form)
+  const currentTemplate = templates.find(
+    (template) => template._id === domainTypeTemplateId
+  )
+  const shouldShowAreaCalculation = ['utility', 'real-estate'].includes(
+    currentTemplate?.category
+  )
+
   useEffect(() => {
     const templateId =
       currentDomain?.domainTypeTemplateId || defaultTemplateId || null
@@ -196,6 +204,7 @@ const DomainModal: FC<Props> = ({
         editable={editable}
         setIsValueChanged={setIsValueChanged}
         domainId={currentDomain?._id}
+        shouldShowAreaCalculation={shouldShowAreaCalculation}
       />
     </Modal>
   )
