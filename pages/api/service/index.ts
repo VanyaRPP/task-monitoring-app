@@ -6,6 +6,7 @@ import RealEstate from '@modules/models/RealEstate'
 import Service, { IServiceModel } from '@modules/models/Service'
 import start, { Data } from '@pages/api/api.config'
 import { getCurrentUser } from '@utils/getCurrentUser'
+import { withReferenceIndex } from '@utils/inflation-index/reference-default'
 import { QueryFilter } from 'mongoose'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import {
@@ -217,7 +218,7 @@ export default async function handler(
             delete body.street
           }
 
-          const service = await Service.create(body)
+          const service = await Service.create(await withReferenceIndex(body))
           return res.status(200).json({ success: true, data: service })
         } else {
           return res

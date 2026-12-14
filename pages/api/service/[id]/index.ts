@@ -2,6 +2,7 @@ import Domain from '@modules/models/Domain'
 import Service from '@modules/models/Service'
 import start, { Data } from '@pages/api/api.config'
 import { getCurrentUser } from '@utils/getCurrentUser'
+import { withReferenceIndex } from '@utils/inflation-index/reference-default'
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 export default async function handler(
@@ -78,7 +79,7 @@ export default async function handler(
             _id: id,
             ...(adminDomainIds && { domain: { $in: adminDomainIds } }),
           },
-          req.body,
+          await withReferenceIndex(req.body),
           { returnDocument: 'after' }
         )
 

@@ -5,6 +5,7 @@ import { FC } from 'react'
 import s from './style.module.scss'
 import CustomServicesCard from '@components/UI/CustomServicesCard'
 import { LossesCollapse } from '@components/Losses/LossesCollapse'
+import { ServiceType } from '@utils/constants'
 
 interface Props {
   form: FormInstance<any>
@@ -14,6 +15,9 @@ interface Props {
 const PreviewServiceForm: FC<Props> = ({ form, currentService }) => {
   const { MonthPicker } = DatePicker
   const initialValues = useInitialValues(currentService)
+  const hasInflationRow = Form.useWatch('customServices', form)?.some(
+    (row) => row?.fieldName === ServiceType.Inflicion
+  )
 
   return (
     <Form
@@ -30,6 +34,13 @@ const PreviewServiceForm: FC<Props> = ({ form, currentService }) => {
       </Form.Item>
       <Form.Item name="date" label="Місяць та рік">
         <MonthPicker format="MMMM YYYY" className={s.formInput} disabled />
+      </Form.Item>
+      <Form.Item
+        name="inflicionPrice"
+        label="Індекс інфляції"
+        hidden={hasInflationRow}
+      >
+        <Input className={s.formInput} disabled />
       </Form.Item>
       <CustomServicesCard form={form} disabled />
       {/* <Form.Item name="rentPrice" label="Утримання приміщень (грн/м²)">

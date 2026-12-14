@@ -22,6 +22,12 @@ import {
   FileTextOutlined,
   UpOutlined,
 } from '@ant-design/icons'
+import cn from 'classnames'
+import {
+  InflationOverrideHint,
+  overriddenInputClassName,
+} from '@components/UI/InflationIndexValue'
+import { isInflationOverridden } from '@utils/inflation-index/service-override'
 import {
   createDraftServiceEntry,
   getDraftServiceNameError,
@@ -36,6 +42,7 @@ type CustomServicesCardProps = {
   allCustomServices?: any[]
   isServiceForm?: boolean
   skipAutoPopulate?: boolean
+  inflationReference?: number | null
   allowCreateServices?: boolean
 }
 
@@ -45,6 +52,7 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
   allCustomServices = [],
   isServiceForm = false,
   skipAutoPopulate = false,
+  inflationReference = null,
   allowCreateServices = false,
 }) => {
   const { token } = theme.useToken()
@@ -465,6 +473,9 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
               const service = customServices[index]
 
               if (isServiceForm) {
+                const overridden =
+                  service?.fieldName === ServiceType.Inflicion &&
+                  isInflationOverridden(service?.price, inflationReference)
                 return (
                   <Space
                     key={field.key}
@@ -490,8 +501,27 @@ const CustomServicesCard: FC<CustomServicesCardProps> = ({
                       getValueProps={(v) =>
                         disabled ? { value: dashIfEmpty(v) } : { value: v }
                       }
+                      extra={
+                        overridden && (
+                          <InflationOverrideHint
+                            reference={inflationReference}
+                            onReset={
+                              disabled
+                                ? undefined
+                                : () =>
+                                    form.setFieldValue(
+                                      ['customServices', field.name, 'price'],
+                                      inflationReference
+                                    )
+                            }
+                          />
+                        )
+                      }
                     >
                       <InputNumber
+                        className={cn({
+                          [overriddenInputClassName]: overridden,
+                        })}
                         parser={inputNumberParser}
                         placeholder="Введіть значення"
                         style={{
