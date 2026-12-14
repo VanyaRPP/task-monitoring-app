@@ -48,7 +48,7 @@ jest.mock('@common/api/filterApi/filter.api', () => ({
   useGetDateFiltersQuery: jest.fn(() => ({ data: undefined })),
 }))
 
-const captured: { header?: any } = {}
+const captured: { table?: any } = {}
 
 jest.mock('@components/UI/TableCard', () => {
   const Mock = ({ title, children }: any) => (
@@ -61,15 +61,15 @@ jest.mock('@components/UI/TableCard', () => {
   return Mock
 })
 jest.mock('@components/Tables/Payment/Header', () => {
-  const Mock = (props: any) => {
-    captured.header = props
-    return null
-  }
+  const Mock = () => null
   Mock.displayName = 'PaymentsHeader'
   return Mock
 })
 jest.mock('@components/Tables/Payment/Table', () => {
-  const Mock = () => null
+  const Mock = (props: any) => {
+    captured.table = props
+    return null
+  }
   Mock.displayName = 'PaymentsTable'
   return Mock
 })
@@ -128,8 +128,8 @@ beforeEach(() => {
   ;(useGetAllPaymentsQuery as jest.Mock).mockReturnValue({ data: undefined })
 })
 
-describe('PaymentsBlock — збереження кнопки «За місяцем»', () => {
-  it('відновлює увімкнену кнопку після перезавантаження сторінки', () => {
+describe('PaymentsBlock — збереження групування «За місяць»', () => {
+  it('відновлює увімкнене групування після перезавантаження сторінки', () => {
     window.localStorage.setItem(PAYMENTS_GROUP_BY_MONTH_STORAGE_KEY, 'true')
 
     renderBlock()
@@ -139,7 +139,7 @@ describe('PaymentsBlock — збереження кнопки «За місяц�
     ])
   })
 
-  it('без збереженого вибору кнопка лишається вимкненою', () => {
+  it('без збереженого вибору групування лишається вимкненим', () => {
     renderBlock()
 
     expect(dispatchedOfType(restoreGroupByMonth.type)).toEqual([
@@ -159,7 +159,7 @@ describe('PaymentsBlock — збереження кнопки «За місяц�
     )
   })
 
-  it('передає стан кнопки в запит', () => {
+  it('передає стан групування в запит', () => {
     renderBlock(true)
 
     expect(
@@ -167,10 +167,10 @@ describe('PaymentsBlock — збереження кнопки «За місяц�
     ).toBe(true)
   })
 
-  it('клік по кнопці запам’ятовує вибір і вмикає групування', () => {
+  it('клік по заголовку запам’ятовує вибір і вмикає групування', () => {
     renderBlock()
 
-    captured.header.onGroupByMonthChange(true)
+    captured.table.onGroupByMonthChange(true)
 
     expect(
       window.localStorage.getItem(PAYMENTS_GROUP_BY_MONTH_STORAGE_KEY)
@@ -182,7 +182,7 @@ describe('PaymentsBlock — збереження кнопки «За місяц�
     window.localStorage.setItem(PAYMENTS_GROUP_BY_MONTH_STORAGE_KEY, 'true')
     renderBlock(true)
 
-    captured.header.onGroupByMonthChange(false)
+    captured.table.onGroupByMonthChange(false)
 
     expect(
       window.localStorage.getItem(PAYMENTS_GROUP_BY_MONTH_STORAGE_KEY)

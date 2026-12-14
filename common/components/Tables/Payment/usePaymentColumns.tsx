@@ -65,6 +65,8 @@ interface Params {
     status: PaymentStatus
   }) => Promise<unknown>
   deleteLoading: boolean
+  groupByMonth?: boolean
+  onGroupByMonthChange?: (value: boolean) => void
 }
 
 const CustomName = 'custom-name:'
@@ -195,6 +197,8 @@ export function usePaymentColumns({
   onSendPaymentEmail,
   onUpdatePaymentStatus,
   deleteLoading,
+  groupByMonth,
+  onGroupByMonthChange,
 }: Params): ColumnsType<IExtendedPayment> {
   const { token } = theme.useToken()
 
@@ -400,7 +404,21 @@ export function usePaymentColumns({
         ],
       },
       {
-        title: 'За місяць',
+        // Clicking the words toggles grouping; the funnel icon still filters.
+        title: onGroupByMonthChange ? (
+          <Tooltip title="Згрупувати рахунки за місяцем, новіші зверху">
+            <Button
+              size="small"
+              type={groupByMonth ? 'primary' : 'text'}
+              aria-pressed={Boolean(groupByMonth)}
+              onClick={() => onGroupByMonthChange(!groupByMonth)}
+            >
+              За місяць
+            </Button>
+          </Tooltip>
+        ) : (
+          'За місяць'
+        ),
         dataIndex: 'monthService',
         align: 'center',
         width: sepDomainID ? 75 : 164,
@@ -560,6 +578,8 @@ export function usePaymentColumns({
       debtorCompanies,
       sepDomainID,
       deleteLoading,
+      groupByMonth,
+      onGroupByMonthChange,
       dateFilters,
       domainsFilter,
       companiesFilter,

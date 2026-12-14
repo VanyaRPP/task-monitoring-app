@@ -35,8 +35,6 @@ export interface PaymentsHeaderProps {
   onBulkDuplicate?: (payments: IExtendedPayment[]) => void
   onRefresh?: () => void | Promise<unknown>
   isRefreshing?: boolean
-  groupByMonth?: boolean
-  onGroupByMonthChange?: (value: boolean) => void
   onDeleteClick?: () => void
   domainFilter: IFilter[]
   realEstatesFilter: IFilter[]
@@ -64,8 +62,6 @@ const PaymentsHeader: React.FC<PaymentsHeaderProps> = ({
   onBulkDuplicate,
   onRefresh,
   isRefreshing,
-  groupByMonth,
-  onGroupByMonthChange,
   domainFilter,
   realEstatesFilter,
   isDashboard,
@@ -93,8 +89,6 @@ const PaymentsHeader: React.FC<PaymentsHeaderProps> = ({
       onBulkDuplicate={onBulkDuplicate}
       onRefresh={onRefresh}
       isRefreshing={isRefreshing}
-      groupByMonth={groupByMonth}
-      onGroupByMonthChange={onGroupByMonthChange}
       domainFilter={domainFilter}
       realEstatesFilter={realEstatesFilter}
       isDashboard={isDashboard}

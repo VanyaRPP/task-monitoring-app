@@ -106,7 +106,7 @@ const PaymentsBlock: React.FC<PaymentsBlockProps> = ({ sepDomainID }) => {
     pageSize: rawPageSize,
   } = useSelector((s: RootState) => s.payments)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
-  // localStorage exists only in the browser, so the saved "За місяцем" choice
+  // localStorage exists only in the browser, so the saved "За місяць" grouping choice
   // is restored after mount; the list waits for it to avoid a second fetch.
   const [isGroupByMonthRestored, setIsGroupByMonthRestored] = useState(false)
   useEffect(() => {
@@ -595,8 +595,6 @@ const PaymentsBlock: React.FC<PaymentsBlockProps> = ({ sepDomainID }) => {
         domainIds.length ? refetchDebtors() : Promise.resolve(),
       ]),
     isRefreshing: paymentsFetching,
-    groupByMonth,
-    onGroupByMonthChange: handleGroupByMonthChange,
     domainFilter: filterProps.domainsFilter,
     realEstatesFilter: filterProps.companiesFilter,
     isDashboard: router.pathname === AppRoutes.INDEX,
@@ -615,6 +613,8 @@ const PaymentsBlock: React.FC<PaymentsBlockProps> = ({ sepDomainID }) => {
           paginationProps={paginationProps}
           actionProps={actionProps}
           debtProps={debtProps}
+          groupByMonth={groupByMonth}
+          onGroupByMonthChange={handleGroupByMonthChange}
           columnSelectionProps={columnSelectionProps}
           paymentsDeleteItems={paymentsDeleteItems}
           selectedPayments={selectedPayments}
