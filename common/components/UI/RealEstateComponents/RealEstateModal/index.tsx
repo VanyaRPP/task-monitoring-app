@@ -4,6 +4,7 @@ import {
 } from '@common/api/realestateApi/realestate.api'
 import React, { FC, useEffect, useState, useRef, useMemo } from 'react'
 import {
+  IAddRealestateResponse,
   IExtendedRealestate,
   IRealestate,
 } from '@common/api/realestateApi/realestate.api.types'
@@ -12,10 +13,7 @@ import dayjs from 'dayjs'
 import Modal from '../../ModalWindow'
 import RealEstateForm from './RealEstateForm'
 import { IDomain } from '@modules/models/Domain'
-import {
-  useGetCustomServicesQuery,
-  useGetCustomServicesByDomainQuery,
-} from '@common/api/customServicesApi/customServices.api'
+import { useGetCustomServicesByDomainQuery } from '@common/api/customServicesApi/customServices.api'
 
 const getEntityId = (value?: { _id?: string } | string) => {
   if (!value) return ''
@@ -33,6 +31,8 @@ interface Props {
    */
   draft?: Partial<IRealestate>
   editable?: boolean
+  /** Called with the company the form has just created. */
+  onCreated?: (company: IExtendedRealestate) => void
 }
 
 const RealEstateModal: FC<Props> = ({
@@ -41,6 +41,7 @@ const RealEstateModal: FC<Props> = ({
   currentRealEstate,
   draft,
   editable,
+  onCreated,
 }) => {
   const [form] = Form.useForm()
   // What the fields start from: the company being edited, or a draft.
@@ -54,6 +55,7 @@ const RealEstateModal: FC<Props> = ({
   const initializedForRef = useRef<string | null | undefined>(undefined)
   const [addRealEstate, { isLoading: isAdding }] = useAddRealEstateMutation()
   const [editRealEstate, { isLoading: isEditing }] = useEditRealEstateMutation()
+  const isSubmittingRef = useRef(false)
   const domainId = Form.useWatch('domain', form)
   const currentDomainId =
     getEntityId(currentRealEstate?.domain) ||
@@ -114,7 +116,10 @@ const RealEstateModal: FC<Props> = ({
       domain: currentRealEstate
         ? getEntityId(currentRealEstate?.domain)
         : chosenRealEstate?.domain || currentDomainId,
-      street: getEntityId(source?.street),
+      // A new company keeps the address the select may have picked already.
+      street:
+        getEntityId(source?.street) ||
+        (currentRealEstate ? undefined : form.getFieldValue('street')),
       companyName: source?.companyName || '',
       description: source?.description || '',
       adminEmails: source?.adminEmails || [],
@@ -152,6 +157,16 @@ const RealEstateModal: FC<Props> = ({
   ])
 
   const handleSubmit = async () => {
+    if (isSubmittingRef.current) return
+    isSubmittingRef.current = true
+    try {
+      await submit()
+    } finally {
+      isSubmittingRef.current = false
+    }
+  }
+
+  const submit = async () => {
     const formData: IRealestate = await form.validateFields()
 
     const keptDisabledServices = (
@@ -175,10 +190,7 @@ const RealEstateModal: FC<Props> = ({
 
     const realEstateData = {
       domain: getEntityId(formData.domain),
-      street:
-        getEntityId(formData.street) ||
-        getEntityId(currentRealEstate?.street) ||
-        undefined,
+      street: getEntityId(formData.street) || null,
       companyName: formData.companyName,
       // Always send the key: an omitted field would keep the old value on PATCH.
       description: formData.description ?? '',
@@ -229,6 +241,10 @@ const RealEstateModal: FC<Props> = ({
       closeModal()
       const action = currentRealEstate ? 'Збережено' : 'Додано'
       message.success(action)
+      if (!currentRealEstate) {
+        const created = response.data as IAddRealestateResponse
+        onCreated?.(created.data)
+      }
     } else {
       const action = currentRealEstate ? 'збереженні' : 'додаванні'
       // Surface the server's reason so the failure is diagnosable instead of a

@@ -52,6 +52,7 @@ const AddressesSelect: React.FC<AddressesSelectProps> = ({
     data: streets = [],
     isLoading: isStreetsLoading,
     isError: isStreetsError,
+    isUninitialized: isStreetsUninitialized,
   } = useGetAllStreetsQuery(
     { domainId },
     { skip: !domainId || isNewEntityValue(domainId) }
@@ -110,6 +111,10 @@ const AddressesSelect: React.FC<AddressesSelectProps> = ({
     // "auto-pick a street" branch silently replace it with the wrong
     // address once the list finally arrives.
     if (isStreetsLoading) return
+    if (isStreetsUninitialized && !isNewEntityValue(liveDomainId)) return
+    // A failed load says nothing about the street, and saving an emptied field
+    // would remove it from the edited record.
+    if (isStreetsError) return
 
     if (options.length === 0) {
       form.setFieldsValue({ street: undefined })
@@ -124,6 +129,7 @@ const AddressesSelect: React.FC<AddressesSelectProps> = ({
     )
 
     if (edit && currentStreet) return
+    if (edit && !required && !liveStreetId) return
 
     if (!street) {
       appliedPreselectRef.current = undefined
@@ -149,7 +155,17 @@ const AddressesSelect: React.FC<AddressesSelectProps> = ({
     const firstStreetWithService = options.find((option) => option.hasService)
 
     form.setFieldsValue({ street: firstStreetWithService?.value })
-  }, [domainId, options, form, street, edit, isStreetsLoading])
+  }, [
+    domainId,
+    options,
+    form,
+    street,
+    edit,
+    required,
+    isStreetsLoading,
+    isStreetsUninitialized,
+    isStreetsError,
+  ])
 
   const selectedStreet = options.find((option) => option.value === streetId)
   const selectedStreetHasService = selectedStreet?.hasService ?? false

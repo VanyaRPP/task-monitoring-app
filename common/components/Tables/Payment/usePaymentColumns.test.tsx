@@ -1,5 +1,6 @@
 import React from 'react'
 import { render, renderHook, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 import { IPaymentFilterResponse } from '@common/api/filterApi/filter.api.types'
 import { buildDateFilters, usePaymentColumns } from './usePaymentColumns'
@@ -208,5 +209,42 @@ describe('Payment Columns Date Filtering', () => {
 
       expect(column?.filters).toEqual([])
     })
+  })
+})
+
+describe('usePaymentColumns «За місяць» header', () => {
+  const MonthHeader: React.FC<Record<string, any>> = (props) => {
+    const columns = usePaymentColumns({ ...baseParams, ...props } as any)
+    const column = (columns as any[]).find(
+      (c) => c.dataIndex === 'monthService'
+    )
+    return <>{column.title}</>
+  }
+
+  const header = () => screen.getByRole('button', { name: 'За місяць' })
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])('toggles grouping from %s to %s on click', async (current, next) => {
+    const onGroupByMonthChange = jest.fn()
+    render(
+      <MonthHeader
+        groupByMonth={current}
+        onGroupByMonthChange={onGroupByMonthChange}
+      />
+    )
+
+    expect(header()).toHaveAttribute('aria-pressed', String(current))
+    await userEvent.click(header())
+
+    expect(onGroupByMonthChange).toHaveBeenCalledWith(next)
+  })
+
+  it('stays plain text when grouping is not connected', () => {
+    render(<MonthHeader />)
+
+    expect(screen.getByText('За місяць')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })

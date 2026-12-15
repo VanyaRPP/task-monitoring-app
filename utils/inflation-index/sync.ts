@@ -5,22 +5,26 @@ import { fillServicesInflation } from './fill-services'
 import { insertMissingIndexes } from './insert-missing'
 import { filterByRange, reconcileSources } from './reconcile'
 import {
-  BUHGALTER_SOURCE,
-  BUHGALTER_URL,
-  parseBuhgalter,
-} from './sources/buhgalter'
+  DERZHSTAT_SOURCE,
+  DERZHSTAT_URL,
+  parseDerzhstat,
+} from './sources/derzhstat'
 import { MINFIN_SOURCE, MINFIN_URL, parseMinfin } from './sources/minfin'
+import { NBU_SOURCE, NBU_URL, nbuPages, parseNbu } from './sources/nbu'
 import type { IIndexMismatch, IIndexRejected, IIndexSource } from './types'
 
 export interface IIndexSourceConfig {
   name: string
   url: string
-  parse: (html: string) => IInflationIndexInput[]
+  parse: (body: string) => IInflationIndexInput[]
+  /** For a source that serves its data in parts, instead of the single `url`. */
+  pages?: (now: Date) => string[]
 }
 
 export const SOURCES: IIndexSourceConfig[] = [
   { name: MINFIN_SOURCE, url: MINFIN_URL, parse: parseMinfin },
-  { name: BUHGALTER_SOURCE, url: BUHGALTER_URL, parse: parseBuhgalter },
+  { name: DERZHSTAT_SOURCE, url: DERZHSTAT_URL, parse: parseDerzhstat },
+  { name: NBU_SOURCE, url: NBU_URL, parse: parseNbu, pages: nbuPages },
 ]
 
 export interface IFailedSource {
@@ -50,13 +54,29 @@ export async function fetchHtml(url: string): Promise<string> {
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     headers: {
       'User-Agent': 'Mozilla/5.0 (compatible; inflation-index-sync)',
-      Accept: 'text/html',
+      // The first type makes Derzhstat answer with JSON instead of XML.
+      Accept:
+        'application/vnd.sdmx.data+json;version=2.0.0, text/html, application/json',
     },
   })
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}`)
   }
   return response.text()
+}
+
+const loadSource = async (
+  { name, url, parse, pages }: IIndexSourceConfig,
+  fetchPage: (url: string) => Promise<string>,
+  now: Date
+): Promise<IInflationIndexInput[]> => {
+  if (!pages) return parse(await fetchPage(url))
+
+  const bodies = await Promise.all(pages(now).map(fetchPage))
+  const items = bodies.flatMap(parse)
+  if (items.length === 0) throw new Error(`${name}: немає даних`)
+
+  return items
 }
 
 const pickCandidates = (
@@ -71,7 +91,8 @@ const pickCandidates = (
 
 export async function syncInflationIndexes(
   sources: IIndexSourceConfig[] = SOURCES,
-  fetchPage: (url: string) => Promise<string> = fetchHtml
+  fetchPage: (url: string) => Promise<string> = fetchHtml,
+  now: Date = new Date()
 ): Promise<ISyncReport> {
   const stored = await InflationIndex.find({}, { year: 1, month: 1 }).lean()
   if (stored.length === 0) {
@@ -86,7 +107,7 @@ export async function syncInflationIndexes(
   const parsed: IIndexSource[] = []
 
   const results = await Promise.allSettled(
-    sources.map(async ({ url, parse }) => parse(await fetchPage(url)))
+    sources.map((source) => loadSource(source, fetchPage, now))
   )
   results.forEach((result, i) => {
     const { name } = sources[i]

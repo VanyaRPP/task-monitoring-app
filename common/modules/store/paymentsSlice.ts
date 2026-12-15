@@ -35,6 +35,7 @@ interface PaymentsState {
   paymentsDeleteItems: PaymentDeleteItem[]
   selectedPayments: IExtendedPayment[]
   selectedDateField: 'invoiceCreationDate' | 'date'
+  groupByMonth: boolean
 }
 
 const initialState: PaymentsState = {
@@ -53,6 +54,7 @@ const initialState: PaymentsState = {
   paymentsDeleteItems: [],
   selectedPayments: [],
   selectedDateField: 'invoiceCreationDate',
+  groupByMonth: false,
 }
 
 const paymentsSlice = createSlice({
@@ -131,6 +133,16 @@ const paymentsSlice = createSlice({
     ) {
       state.selectedDateField = action.payload
     },
+
+    setGroupByMonth(state, action: PayloadAction<boolean>) {
+      state.currentPage = 1
+      state.groupByMonth = action.payload
+    },
+
+    // Restoring the saved choice on load must keep the page from the URL.
+    restoreGroupByMonth(state, action: PayloadAction<boolean>) {
+      state.groupByMonth = action.payload
+    },
   },
 })
 
@@ -149,6 +161,8 @@ export const {
   setPaymentsDeleteItems,
   setSelectedPayments,
   setSelectedDateField,
+  setGroupByMonth,
+  restoreGroupByMonth,
 } = paymentsSlice.actions
 
 export default paymentsSlice.reducer

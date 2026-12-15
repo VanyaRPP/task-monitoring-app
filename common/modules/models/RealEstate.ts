@@ -36,6 +36,8 @@ interface ICustomService {
   note?: string
 }
 
+export const NOTE_MAX_LENGTH = 2000
+
 export const RealEstateSchema = new Schema<IRealEstateModel>({
   domain: { type: Schema.Types.ObjectId, ref: 'Domain' },
   street: { type: Schema.Types.ObjectId, ref: 'Street' },
@@ -67,7 +69,12 @@ export const RealEstateSchema = new Schema<IRealEstateModel>({
         label: { type: String, required: true },
         fieldName: { type: String, required: true },
         price: { type: Number, required: true },
-        note: { type: String, required: false, default: '', maxlength: 2000 },
+        note: {
+          type: String,
+          required: false,
+          default: '',
+          maxlength: NOTE_MAX_LENGTH,
+        },
       },
     ],
     required: false,
