@@ -10,4 +10,5 @@ jobs:
       - name: Hit hourly scheduled endpoint
         run: |
           curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             "${{ secrets.CRON_BASE_URL }}/api/sceduled/hourly"
