@@ -42,13 +42,24 @@ jobs:
 
       - name: Security audit
         run: |
-          set +e
-          yarn audit
-          CODE=$?
-          set -e
-          # yarn v1 exits with a bitmask: 1=info 2=low 4=moderate 8=high 16=critical.
-          # `--level` only filters what gets printed, so the threshold is checked here.
-          if [ $(( CODE & 24 )) -ne 0 ]; then
-            echo "::error::High or critical vulnerabilities found — see audit output above."
+          # Advisories accepted on purpose: no fixed version can be installed
+          # without breaking something. Re-check when the owners are upgraded.
+          #  1139346, 1193685  extract-zip, no patched release exists; it only
+          #                    unpacks the browser download (puppeteer)
+          #  1243066           zod 3.x inside puppeteer-core > chromium-bidi;
+          #                    fixed only in zod 4, which that package cannot use
+          #  1252398           mongodb 4.x, kept for @next-auth/mongodb-adapter
+          #                    (peer ^4 || ^5); fixed only in mongodb 7.8
+          ACCEPTED='[1139346,1193685,1243066,1252398]'
+          yarn audit --json > audit.json || true
+          BLOCKING=$(jq -r --argjson ok "$ACCEPTED" '
+            select(.type == "auditAdvisory") | .data.advisory
+            | select(.severity == "high" or .severity == "critical")
+            | select([.id] | inside($ok) | not)
+            | "\(.severity) \(.module_name) \(.vulnerable_versions): \(.title) (\(.url))"
+          ' audit.json | sort -u)
+          if [ -n "$BLOCKING" ]; then
+            echo "$BLOCKING"
+            echo "::error::High or critical vulnerabilities found - see the list above."
             exit 1
           fi
