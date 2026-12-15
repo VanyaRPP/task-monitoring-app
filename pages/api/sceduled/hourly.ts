@@ -5,15 +5,23 @@ import { TaskStatuses } from '@utils/constants'
 import dayjs from 'dayjs'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import start from '../api.config'
+import { isAuthorizedCronRequest } from '@utils/cron/cron-authorization'
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  await start()
-
   try {
-    await Task.find({}).then((tasks) => {
+    if (!isAuthorizedCronRequest(req)) {
+      return res.status(401).json({
+        success: false,
+      })
+    }
+
+    await start()
+
+    const tasks = await Task.find({})
+    await Promise.all(
       tasks.map(async (task: ITask) => {
         if (
           task?.status !== TaskStatuses.IN_WORK &&
@@ -41,12 +49,16 @@ export default async function handler(
           }
         }
       })
-      return res.status(201).json({
-        success: true,
-        data: 'task statuses update to EXPIRED/ARCHIVED',
-      })
+    )
+
+    return res.status(201).json({
+      success: true,
+      data: 'task statuses update to EXPIRED/ARCHIVED',
     })
   } catch (err) {
-    return res.status(500)
+    console.error('Cron hourly failed', err)
+    return res.status(500).json({
+      success: false,
+    })
   }
 }

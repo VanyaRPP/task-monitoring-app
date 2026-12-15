@@ -14,7 +14,7 @@ const NotificationSchema = new Schema<INotification>({
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   url: { type: String },
   text: { type: String },
-  timestamp: { type: Date, default: new Date() },
+  timestamp: { type: Date, default: Date.now },
 })
 
 const Notification: mongoose.Model<INotification> =
