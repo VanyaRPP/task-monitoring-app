@@ -319,7 +319,6 @@ const Dashboard: React.FC = () => {
           </SortableContext>
         </DndContext>
       )}
-      <DashboardTour userRoles={userResponse?.roles || []} />
       <DashboardTour
         isVisible={showTour}
         onClose={() => setShowTour(false)}

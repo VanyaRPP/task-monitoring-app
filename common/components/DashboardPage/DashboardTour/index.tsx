@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { Tour, TourProps } from 'antd'
-import { useSession } from 'next-auth/react'
 import { AppRoutes } from '@utils/constants'
 import { isAdminCheck } from '@utils/helpers'
 import { RootState } from '@modules/store/store'
@@ -29,19 +28,19 @@ type CustomTourStep = TourProps['steps'][0] & {
   prevButtonProps?: { children: string }
 }
 
+// The tour never starts on its own: it opens only when the parent starts it
+// manually (isManualStart + isVisible), e.g. from the floating button.
 const DashboardTour: React.FC<DashboardTourProps> = ({
   isVisible = false,
   onClose,
   isManualStart = false,
   userRoles = [],
 }) => {
-  const { data: session } = useSession()
   const dispatch = useDispatch()
   const collapsed = useSelector((state: RootState) => state.sidebar.collapsed)
   const [tourVisible, setTourVisible] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const startTimerRef = useRef<ReturnType<typeof setTimeout>>()
-  const storageKey = `dashboardTourSeen_${session?.user?.email}`
 
   useEffect(() => {
     if (!tourVisible) return
@@ -71,22 +70,6 @@ const DashboardTour: React.FC<DashboardTourProps> = ({
   }, [collapsed, dispatch])
 
   useEffect(() => () => clearTimeout(startTimerRef.current), [])
-
-  useEffect(() => {
-    if (isManualStart) return
-    if (!session?.user?.email) return
-    if (!storageKey) return
-    const hasSeenTour = localStorage.getItem(storageKey)
-
-    if (!hasSeenTour) {
-      const timer = setTimeout(() => {
-        startTour()
-        localStorage.setItem(storageKey, 'true')
-      }, 1200)
-
-      return () => clearTimeout(timer)
-    }
-  }, [session?.user?.email, isManualStart, storageKey, startTour])
 
   useEffect(() => {
     if (isManualStart && isVisible) {

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Tour, TourProps } from 'antd'
-import { useSession } from 'next-auth/react'
 
 interface InvoiceTourProps {
-  // Increment to manually (re)start the tour, e.g. from a "?" button.
+  // Increment to start the tour, e.g. from a "?" button.
+  // The tour never starts on its own.
   startSignal?: number
   onClose?: () => void
 }
@@ -14,29 +14,14 @@ type CustomTourStep = TourProps['steps'][0] & {
 }
 
 // Highlights each field of the create-invoice form so a new user understands
-// what every input is for and how to add a service. Mirrors the DashboardTour
-// pattern (AntD Tour + per-user localStorage gate + querySelector targeting).
+// what every input is for and how to add a service. Starts only when the
+// parent bumps `startSignal` (the "?" button).
 const InvoiceTour: React.FC<InvoiceTourProps> = ({
   startSignal = 0,
   onClose,
 }) => {
-  const { data: session } = useSession()
   const [tourVisible, setTourVisible] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
-  const storageKey = `invoiceTourSeen_${session?.user?.email}`
-
-  useEffect(() => {
-    if (!session?.user?.email) return
-    const hasSeenTour = localStorage.getItem(storageKey)
-    if (!hasSeenTour) {
-      // Let the modal finish mounting so the targets exist.
-      const timer = setTimeout(() => {
-        setTourVisible(true)
-        localStorage.setItem(storageKey, 'true')
-      }, 600)
-      return () => clearTimeout(timer)
-    }
-  }, [session?.user?.email, storageKey])
 
   useEffect(() => {
     if (startSignal > 0) {

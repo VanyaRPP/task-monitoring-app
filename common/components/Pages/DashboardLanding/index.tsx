@@ -133,7 +133,6 @@ const DashboardLanding = () => {
         />
       )}
 
-      <DashboardTour userRoles={user?.roles || []} />
       <DashboardTour
         isVisible={showTour}
         onClose={() => setShowTour(false)}
