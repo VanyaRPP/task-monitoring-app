@@ -10,6 +10,12 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # ubuntu-latest is 24.04, but MongoDB 6.0 has no build for it: the memory
+      # server asks for a missing file, every API test suite fails to start and
+      # each of its tests then waits out a 10s connection timeout. The 22.04
+      # build runs fine here.
+      MONGOMS_DISTRO: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
