@@ -185,9 +185,10 @@ describe('getPaymentProviderAndReciever', () => {
 
       expect(reciever).toMatchObject({
         companyName: 'Acme',
-        adminEmails: ['a@b.c'],
         description: '',
       })
+      // The invoice no longer carries the company admins.
+      expect(reciever).not.toHaveProperty('adminEmails')
     }
   )
 

@@ -2,6 +2,9 @@ import type { Config } from 'jest'
 import { pathsToModuleNameMapper } from 'ts-jest'
 import { compilerOptions } from './tsconfig.json'
 
+// Date tests expect Kyiv time, while CI runners are in UTC. Workers inherit it.
+process.env.TZ = 'Europe/Kyiv'
+
 const config: Config = {
   preset: 'ts-jest',
   testMatch: ['**/*.test.ts', '**/*.test.tsx'],
@@ -11,6 +14,9 @@ const config: Config = {
   resolver: '<rootDir>/jest.resolver.js',
 
   testTimeout: 15000,
+  // A jsdom worker keeps growing from file to file: restart it past the limit
+  // instead of letting it slow down in garbage collection.
+  workerIdleMemoryLimit: '1GB',
 
   collectCoverageFrom: [
     'utils/**/*.{ts,tsx}',
