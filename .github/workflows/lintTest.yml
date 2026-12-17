@@ -9,6 +9,13 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # ubuntu-latest is 24.04, but MongoDB 6.0 has no build for it: the memory
+      # server asks for a missing file, every API test suite fails to start and
+      # each of its tests then waits out a 10s connection timeout. The 22.04
+      # build runs fine here.
+      MONGOMS_DISTRO: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,17 +36,30 @@ jobs:
         env:
           MONGODB_URI: mongodb://127.0.0.1:27017/ci-build
 
-      - run: yarn test:coverage
+      # --silent keeps the log readable; --logHeapUsage shows time and memory
+      # of every test file.
+      - run: yarn test:coverage --silent --logHeapUsage
 
       - name: Security audit
         run: |
-          set +e
-          yarn audit
-          CODE=$?
-          set -e
-          # yarn v1 exits with a bitmask: 1=info 2=low 4=moderate 8=high 16=critical.
-          # `--level` only filters what gets printed, so the threshold is checked here.
-          if [ $(( CODE & 24 )) -ne 0 ]; then
-            echo "::error::High or critical vulnerabilities found — see audit output above."
+          # Advisories accepted on purpose: no fixed version can be installed
+          # without breaking something. Re-check when the owners are upgraded.
+          #  1139346, 1193685  extract-zip, no patched release exists; it only
+          #                    unpacks the browser download (puppeteer)
+          #  1243066           zod 3.x inside puppeteer-core > chromium-bidi;
+          #                    fixed only in zod 4, which that package cannot use
+          #  1252398           mongodb 4.x, kept for @next-auth/mongodb-adapter
+          #                    (peer ^4 || ^5); fixed only in mongodb 7.8
+          ACCEPTED='[1139346,1193685,1243066,1252398]'
+          yarn audit --json > audit.json || true
+          BLOCKING=$(jq -r --argjson ok "$ACCEPTED" '
+            select(.type == "auditAdvisory") | .data.advisory
+            | select(.severity == "high" or .severity == "critical")
+            | select([.id] | inside($ok) | not)
+            | "\(.severity) \(.module_name) \(.vulnerable_versions): \(.title) (\(.url))"
+          ' audit.json | sort -u)
+          if [ -n "$BLOCKING" ]; then
+            echo "$BLOCKING"
+            echo "::error::High or critical vulnerabilities found - see the list above."
             exit 1
           fi
