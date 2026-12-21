@@ -5,6 +5,7 @@ import { useGetMyCompaniesQuery } from '@common/api/realestateApi/realestate.api
 import { useGetCurrentUserQuery } from '@common/api/userApi/user.api'
 import { RolesSelector } from '@components/UI/RolesSelector'
 import { Tags } from '@components/UI/Tags'
+import { TelegramConnect } from '@components/UI/TelegramConnect'
 import { TruncatedText } from '@components/UI/TruncatedText'
 import { AppRoutes, Roles } from '@utils/constants'
 import { isDev } from '@utils/env'
@@ -109,6 +110,8 @@ export const Profile: React.FC = () => {
               </Typography.Text>
             </Flex>
 
+            <Divider style={{ margin: 0 }} />
+
             {isDomainAdmin && (
               <Space direction="vertical" style={{ width: '100%' }}>
                 <Tags
@@ -162,6 +165,7 @@ export const Profile: React.FC = () => {
               </Button>
             </Link>
           )}
+          {!!session?.user && <TelegramConnect />}
           <Button
             type="primary"
             block
