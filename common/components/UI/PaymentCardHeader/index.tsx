@@ -77,6 +77,7 @@ import {
   getFilteredBuiltInEntries,
   ServiceFilterOption,
 } from './serviceFilter'
+import { useStoredColumns } from '@modules/hooks/useStoredColumns'
 
 export interface PaymentCardHeaderProps {
   onDeleteClick?: () => void
@@ -596,7 +597,13 @@ const ColumnSelect: React.FC<ColumnSelectProps> = ({
   customServices,
   ...props
 }) => {
-  const [selected, setSelected] = useState<string[]>([])
+  const {
+    columns: storedColumns,
+    isAllSelected,
+    setColumns,
+    isLoaded,
+    hasStoredValue,
+  } = useStoredColumns()
   const [filterByAvailable, setFilterByAvailable] = useState(true)
 
   const filteredEntries = useMemo(
@@ -613,85 +620,62 @@ const ColumnSelect: React.FC<ColumnSelectProps> = ({
   // already — no extra narrowing needed here.
   const customEntries = useMemo(() => customServices ?? [], [customServices])
 
-  const handleSelect = (value: string[]) => {
-    setSelected(value)
-    localStorage.setItem('payments_columns', JSON.stringify(value))
-  }
-
-  const handleCheckAll = () => {
-    const allFiltered = [
+  const allFiltered = useMemo(
+    () => [
       ...filteredEntries.map(([value]) => value),
       ...customEntries.map((e) => e.value),
-    ]
-    if (
-      selected.length === allFiltered.length &&
-      allFiltered.every((v) => selected.includes(v))
-    ) {
-      setSelected([])
-      localStorage.setItem('payments_columns', JSON.stringify([]))
-    } else {
-      setSelected(allFiltered)
-      localStorage.setItem('payments_columns', JSON.stringify(allFiltered))
-    }
-  }
+    ],
+    [filteredEntries, customEntries]
+  )
+
+  const selected = useMemo(() => {
+    if (isAllSelected) return allFiltered
+
+    const optionValues = new Set(allFiltered)
+    const visible = storedColumns.filter((column) => optionValues.has(column))
+
+    if (!allowedServices || !filterByAvailable) return visible
+
+    return !hasStoredValue
+      ? getAvailableColumns(allowedServices, customEntries)
+      : visible
+  }, [
+    isAllSelected,
+    allFiltered,
+    storedColumns,
+    hasStoredValue,
+    allowedServices,
+    filterByAvailable,
+    customEntries,
+  ])
 
   useEffect(() => {
-    if (filterByAvailable && allowedServices) {
-      const filtered = selected.filter((s) => allowedServices.has(s))
-      if (filtered.length !== selected.length) {
-        setSelected(filtered)
-        localStorage.setItem('payments_columns', JSON.stringify(filtered))
-      }
-    }
-    // `selected` is intentionally omitted: this effect prunes unavailable
-    // columns only when the filter mode or the available set changes. Reacting
-    // to `selected` would strip a service the moment the user adds it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterByAvailable, allowedServices])
-
-  useEffect(() => {
-    if (!allowedServices || !filterByAvailable) return
-
-    const allAvailable = getAvailableColumns(allowedServices, customEntries)
-
-    setSelected(allAvailable)
-    localStorage.setItem('payments_columns', JSON.stringify(allAvailable))
-  }, [allowedServices, filterByAvailable, customEntries])
-
-  useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem('payments_columns') ?? '[]')
-    if (!saved.includes('placingPrice')) {
-      saved.push('placingPrice')
-      localStorage.setItem('payments_columns', JSON.stringify(saved))
-    }
-    setSelected(saved)
-  }, [])
-
-  useEffect(() => {
-    if (!allowedServices || !filterByAvailable) return
-
-    const saved = JSON.parse(localStorage.getItem('payments_columns') ?? '[]')
-
-    if (saved.length > 0) return
-
-    const allAvailable = getAvailableColumns(allowedServices, customEntries)
-
-    setSelected(allAvailable)
-    localStorage.setItem('payments_columns', JSON.stringify(allAvailable))
-  }, [allowedServices, filterByAvailable, customEntries])
-
-  useEffect(() => {
+    if (!isLoaded) return
     onSelect?.(selected)
-  }, [onSelect, selected])
+  }, [isLoaded, onSelect, selected])
 
-  const allFiltered = [
-    ...filteredEntries.map(([value]) => value),
-    ...customEntries.map((e) => e.value),
-  ]
   const isAllChecked =
     allFiltered.length > 0 && allFiltered.every((v) => selected.includes(v))
   const isIndeterminate =
     selected.some((s) => allFiltered.includes(s)) && !isAllChecked
+
+  const handleSelect = (value: string[]) => {
+    if (value.length === 0) {
+      setColumns([])
+      return
+    }
+
+    const optionValues = new Set(allFiltered)
+    const hidden = storedColumns.filter((column) => !optionValues.has(column))
+    const isAll =
+      allFiltered.length > 0 && allFiltered.every((v) => value.includes(v))
+
+    setColumns([...new Set([...hidden, ...value])], isAll)
+  }
+
+  const handleCheckAll = () => {
+    handleSelect(isAllChecked ? [] : allFiltered)
+  }
 
   const options: SelectProps['options'] = [
     {
